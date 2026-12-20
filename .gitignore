@@ -1,0 +1,23 @@
+# Skills y configuración local de Claude Code (no entregar)
+.claude/
+skills-lock.json
+
+# Credenciales y configuración local
+config/config.php
+.env
+
+# Dependencias de desarrollo
+vendor/
+node_modules/
+
+# Caches y herramientas
+.phpunit.result.cache
+.phpunit.cache/
+.phpstan/
+*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

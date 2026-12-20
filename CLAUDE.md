@@ -1,0 +1,220 @@
+# EcoTrade — Instrucciones del proyecto para Claude Code
+
+Este archivo es la especificación del proyecto. Léelo entero antes de escribir código y respétalo en todas las sesiones.
+
+## 1. Contexto
+
+- Asignatura: 104740 – Programació d'Aplicacions en Tecnologia Web (UAB, Grau en Comunicació Interactiva).
+- Proyecto 2, Fase II: desarrollo y despliegue de la aplicación diseñada en la Fase I.
+- Prioriza que todo funcione de verdad y sea robusto por encima de añadir cosas.
+- Autores: Víctor Peralta y Roger Vilchez.
+- Aplicación: **EcoTrade**, una plataforma web para prestar e intercambiar recursos dentro de una comunidad (herramientas, material deportivo, electrónica, libros…). Es gratuita y no hay pagos.
+- **Idioma de la interfaz: catalán**, con lenguaje inclusivo y no sexista (formas neutras: "persona usuària", "les persones sol·licitants", etc.). Los nombres de clases y variables van en catalán, igual que en la Fase I (UsuariController, RecursDAO…). Los comentarios del código pueden ir en catalán o en castellano.
+- El nombre de la app es siempre **EcoTrade** (nunca "EcoIntercanvi").
+
+## 2. Arquitectura objetivo
+
+Hay una aplicación de partida (monolito MPA/SSR) que tiene la nota limitada a 6,5. Para superar ese techo hacemos estas ampliaciones:
+
+| Aspecto | Decisión |
+|---|---|
+| Capas | 3 capas estrictas: Presentación → Negocio → Persistencia |
+| Navegación | **SPA**: un único `index.html` y un router en JS por hash (`#/cataleg`, `#/recurs/12`…) |
+| Renderizado | **CSR**: el HTML se genera en el navegador con JS a partir del JSON de la API |
+| Acceso a negocio | **API REST** en PHP que devuelve JSON (la presentación solo habla con la API) |
+| Acceso a persistencia | **Patrón DAO** con PDO sobre MySQL (interfaces + implementaciones MySQL) |
+| Autenticación | Usuario/contraseña, `password_hash` (BCRYPT) y sesión PHP con cookie HttpOnly |
+| Autorización | Por código: rol (`usuari`/`admin`) + comprobación de propiedad del recurso |
+| Despliegue | InfinityFree (hosting compartido, MySQL), con despliegue automático por FTP desde GitHub Actions |
+| Control de versiones | Git + GitHub, con ramas por funcionalidad y Pull Requests |
+| Extras de calidad | PHPUnit (tests de la capa de negocio), PHPStan (nivel ≥ 5) y CI con GitHub Actions |
+
+Tecnologías permitidas por el enunciado: HTML, CSS, Bootstrap 5 y JavaScript (vanilla, sin frameworks ni bundlers) en el cliente; PHP 8.x con POO en el servidor; MySQL como base de datos. **No uses frameworks de PHP** (ni Laravel ni Slim): router, DAO, etc. se escriben a mano.
+
+### 2.1 Restricciones de InfinityFree (MUY IMPORTANTE)
+
+1. **Solo admite GET y POST.** PUT, PATCH y DELETE están bloqueados. Solución: la API se diseña con semántica REST (GET/POST/PUT/DELETE), pero el cliente envía PUT y DELETE como `POST` con la cabecera `X-HTTP-Method-Override: PUT|DELETE`. El router del backend la lee y usa el método real. Hay que documentarlo en el README.
+2. **Hay un sistema anti-bots** (un desafío en JS con cookie). Las llamadas `fetch` desde la propia SPA, en el mismo dominio, funcionan porque el navegador ya tiene la cookie. Por eso **frontend y API van en el mismo dominio** (sin CORS) y la API se llama con rutas relativas (`api/...`).
+3. El document root es `htdocs/`. Todo lo que no deba ser público (`src/`, `config/`, `vendor/`, `database/`) tiene que quedar protegido: o fuera de `htdocs`, o con un `.htaccess` con `Require all denied`. Elige una estructura que funcione en local y en InfinityFree sin tocar código, y documéntala.
+4. Hay que soportar PHP 8.x. **En producción no dependas de Composer**: escribe un autoloader PSR-4 propio (Composer se usa solo en desarrollo para PHPUnit y PHPStan).
+5. Las credenciales de la base de datos van en `config/config.php`, que **NO se sube a Git** (está en `.gitignore`). Se sube un `config/config.example.php`. En GitHub Actions, el `config.php` de producción se genera a partir de los secrets.
+
+## 3. Estructura de carpetas (orientativa)
+
+```
+ecotrade/
+├── public/                  # lo que se despliega en htdocs/
+│   ├── index.html           # shell de la SPA
+│   ├── assets/css/app.css
+│   ├── assets/js/           # app.js, router.js, api.js, ui.js (alertas, modales), views/*.js
+│   ├── api/index.php        # front controller de la API
+│   └── .htaccess
+├── src/
+│   ├── Core/                # Database (Singleton PDO), Router, Request, Response (JSON), Session, Csrf, Validator, Sanitizer, HttpException
+│   ├── Models/              # Usuari, Categoria, Recurs, Prestec (entidades)
+│   ├── DAO/                 # interfaces *DAOInterface + implementaciones MySQL*DAO
+│   ├── Services/            # AuthService, RecursService, PrestecService, CategoriaService, UsuariService (reglas de negocio)
+│   └── Controllers/         # AuthController, RecursController, PrestecController, CategoriaController, UsuariController
+├── config/config.example.php
+├── database/schema.sql      # DDL completo
+├── database/seed.sql        # datos de prueba (categorías, 4-5 personas usuarias, ~15 recursos, préstamos de ejemplo)
+├── tests/                   # PHPUnit
+├── .github/workflows/ci.yml # lint + PHPStan + PHPUnit
+├── .github/workflows/deploy.yml  # FTP a InfinityFree al hacer push a main
+├── composer.json, phpstan.neon, phpunit.xml
+└── README.md
+```
+
+Regla de capas: los Controllers solo reciben la Request, llaman a los Services y devuelven la Response. Los Services contienen las reglas de negocio y el saneamiento, y llaman a los DAO. **Solo los DAO tienen SQL.** El JS de presentación no contiene reglas de negocio, solo la validación previa de formularios.
+
+## 4. Base de datos (Fase I corregida)
+
+Cuatro tablas: `usuaris`, `categories`, `recursos` y `prestecs`. Se parte del diccionario de datos de la Fase I con **estas correcciones del profesor**:
+
+> Feedback: el RF05 permite eliminar un recurso si no tiene ningún préstamo activo, pero la FK con RESTRICT lo impide si ha tenido alguno, aunque ya esté devuelto. Además, al eliminar a una persona usuaria se eliminan en cascada sus recursos, pero esos recursos no se pueden borrar si tienen préstamos: quien haya prestado algo no podría darse de baja. Hay que hacer que las políticas de eliminación tengan sentido juntas.
+
+Política de eliminación corregida (impleméntala y explícala en el README, en el apartado "Canvis respecte a la Fase I"):
+
+- `usuaris`: se añade `actiu TINYINT(1) NOT NULL DEFAULT 1`. **Las personas usuarias no se borran físicamente**: darse de baja significa desactivar la cuenta (`actiu = 0`, no se puede iniciar sesión) y poner todos sus recursos en `estat = 'baixa'`. No se puede dar de baja a nadie con préstamos activos (ni como propietario/a ni como sol·licitant).
+- FK `recursos.id_propietari` → `ON DELETE RESTRICT` (en lugar de CASCADE).
+- FK `prestecs.id_sollicitant` → `ON DELETE RESTRICT` (en lugar de CASCADE).
+- FK `prestecs.id_recurs` → `ON DELETE RESTRICT` (se mantiene, para conservar el historial).
+- `recursos.estat`: ENUM('disponible','prestat','no_disponible','baixa').
+- **Eliminar un recurso (RF05)**: si tiene un préstamo activo, se rechaza. Si no tiene ningún préstamo en el historial, se hace un **DELETE físico**. Si tiene préstamos ya devueltos, se hace una **baja lógica** (`estat = 'baixa'`): desaparece del catálogo pero se conserva el historial. Lo decide el Service, no la BBDD.
+- `categories.id_categoria` en recursos: RESTRICT (no se puede borrar una categoría que tenga recursos; solo admin).
+- `prestecs`: `CHECK (data_retorn_prev >= data_inici)`. El estado `retardat` se calcula (préstamo actiu con `data_retorn_prev < CURDATE()`) en la consulta o en el Service.
+- Engine InnoDB, utf8mb4.
+
+## 5. Requisitos funcionales (de la Fase I)
+
+- **RF01 – Autenticación**: registro (nom, cognoms, email, contrasenya ≥ 8 caràcters amb confirmació), login con email + contraseña, y logout.
+- **RF02 – Listado y filtros**: catálogo de recursos (sin los de `baixa`) con filtro por categoría, por estado y búsqueda por texto. Cada tarjeta muestra título, categoría, estado (badge de color + texto, no solo color) y propietario/a.
+- **RF03 – Crear recurso**: título, descripción, categoría y estado inicial.
+- **RF04 – Modificar recurso**: solo el propietario/a o admin.
+- **RF05 – Eliminar recurso**: con la política de la sección 4. **Con modal de confirmación antes de eliminar.**
+- **RF06 – Préstamos**: pedir un recurso disponible (fecha de inicio y fecha prevista de retorno); vista "Els meus préstecs" con dos pestañas: lo que he pedido / lo que he prestado. Consulta JOIN cruzada que muestre recurso, categoría, propietario/a, sol·licitant, fechas y estado. El propietario/a **o** el sol·licitant puede marcar el préstamo como "Retornat", lo que guarda `data_retorn_real` y devuelve el recurso a `disponible`. Admin ve todos los préstamos.
+- **RF07 – Feedback**: alertas de Bootstrap (verde = éxito, rojo = error) con `role="alert"`/`aria-live`, para cada operación y cada error.
+- Extra útil: página "El meu perfil", con la opción de darse de baja (con confirmación).
+- Panel admin mínimo: gestión de categorías (CRUD) y listado de personas usuarias.
+
+## 6. Reglas de negocio (en los Services, todas con test PHPUnit)
+
+1. No se puede pedir prestado un recurso propio.
+2. No se puede pedir un recurso que no esté `disponible` (está prestado, no disponible o de baja).
+3. `data_inici` ≥ hoy; `data_retorn_prev` ≥ `data_inici`; duración máxima del préstamo: 30 días.
+4. Al crear un préstamo: el préstamo y el cambio del recurso a `prestat` se hacen **en una transacción**, comprobando la disponibilidad con `SELECT ... FOR UPDATE` para evitar dobles préstamos.
+5. Solo el propietario/a del recurso o el sol·licitant (o admin) puede marcar "Retornat"; un préstamo ya devuelto no se puede devolver dos veces.
+6. No se puede editar el estado de un recurso que esté `prestat` (solo cambia al devolverse).
+7. No se puede eliminar un recurso con un préstamo activo (sección 4).
+8. Email único; no se puede iniciar sesión con una cuenta inactiva.
+9. Una persona usuaria no puede tener más de 3 préstamos activos a la vez como sol·licitant.
+
+## 7. Seguridad (obligatorio, y en la capa que se indica)
+
+- **Presentación (cliente)**: atributos HTML5 (`required`, `minlength`, `maxlength`, `type="email"`, `type="date"` con `min`) + validación en JS con mensajes junto a cada campo; el botón se desactiva mientras se envía. Todo el texto que viene de la API se pinta con `textContent` o con una función `escapeHtml()`; **nunca se mete en `innerHTML` sin escapar**.
+- **Negocio**: la clase `Validator` revisa tipos, longitudes, formato del email, fechas y valores de los ENUM; la clase `Sanitizer` hace trim, normaliza y quita etiquetas. Se revalida todo aunque el cliente ya lo haya validado.
+- **Persistencia**: PDO con `ERRMODE_EXCEPTION`, `EMULATE_PREPARES = false` y **siempre sentencias preparadas** con parámetros vinculados. Nunca se concatenan variables en el SQL. Las restricciones de la BBDD (NOT NULL, UNIQUE, CHECK, FK) son la última barrera.
+- **Autenticación**: `password_hash(PASSWORD_DEFAULT)` / `password_verify`; `session_regenerate_id(true)` al hacer login; cookie de sesión `HttpOnly`, `SameSite=Lax` y `Secure` si hay HTTPS; logout que destruye la sesión. Limitar los intentos de login (p. ej., 5 fallos → esperar 5 minutos, controlado por sesión o por la BBDD). Mensaje genérico de "credencials incorrectes" (sin decir si el email existe).
+- **Autorización**: middleware/helper `requireAuth()`, `requireAdmin()` y una comprobación de propiedad en el Service (`assertOwnerOrAdmin`). Si falla, devuelve 401/403 en JSON.
+- **CSRF**: un token por sesión (`GET api/auth/csrf`); el cliente lo envía en la cabecera `X-CSRF-Token` en toda petición que no sea GET, y el backend lo comprueba con `hash_equals`.
+- **Errores**: nunca se muestran al cliente trazas, SQL ni credenciales. Hay un handler global que registra el detalle en el log del servidor (`error_log`) y responde JSON `{ "ok": false, "error": "missatge amable" }` con el código HTTP correcto. Los errores de conexión a la BBDD también se capturan (503 con un mensaje amable). `display_errors = 0` en producción.
+- **Datos sensibles**: la API nunca devuelve `password_hash`. Solo se muestra el email a la propia persona y a admin.
+- Cabeceras de seguridad en `.htaccess` o en PHP: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` y una `Content-Security-Policy` razonable (Bootstrap desde CDN con SRI).
+
+## 8. API REST (contrato)
+
+Base: `api/` (front controller). Respuestas JSON con el formato `{ "ok": true, "data": ... }` o `{ "ok": false, "error": "...", "errors": {camp: missatge} }`, y los códigos HTTP correctos (200, 201, 400, 401, 403, 404, 409, 422, 500, 503).
+
+```
+GET    api/auth/csrf
+POST   api/auth/register
+POST   api/auth/login
+POST   api/auth/logout
+GET    api/auth/me
+
+GET    api/categories
+POST   api/categories            (admin)
+PUT    api/categories/{id}       (admin)
+DELETE api/categories/{id}       (admin)
+
+GET    api/recursos?categoria=&estat=&q=
+GET    api/recursos/meus
+GET    api/recursos/{id}
+POST   api/recursos
+PUT    api/recursos/{id}         (propietari/a o admin)
+DELETE api/recursos/{id}         (propietari/a o admin)
+
+GET    api/prestecs?rol=sollicitant|propietari   (admin: todos)
+POST   api/prestecs
+PUT    api/prestecs/{id}/retorn
+
+GET    api/usuaris               (admin)
+DELETE api/usuaris/me            (darse de baja)
+```
+
+PUT y DELETE se envían como POST + `X-HTTP-Method-Override` (sección 2.1). Si en local funcionan los métodos reales, el router también los acepta.
+
+## 9. Interfaz (presentación) — también corrige los prototipos de la Fase I
+
+Feedback del profesor sobre los prototipos: faltaban la pantalla de login, la versión móvil (decíamos mobile-first), los mensajes de éxito/error y la confirmación antes de eliminar. Todo esto tiene que estar en la aplicación real:
+
+- **Mobile-first** con Bootstrap 5: navbar colapsable, tarjetas en grid (1 columna en móvil, 2 en tablet, 3-4 en escritorio) y tablas de préstamos que en móvil se convierten en tarjetas o tienen scroll.
+- Vistas: Login, Registre, Catàleg (inicio), Detall de recurs, Els meus recursos, Formulari crear/editar recurs, Els meus préstecs (2 pestañas), El meu perfil, Admin (categorías y personas usuarias), 404.
+- Las rutas protegidas redirigen a `#/login` si no hay sesión. La navbar cambia según haya sesión y según el rol.
+- Feedback: alertas de Bootstrap que se cierran solas y un spinner mientras carga; estados vacíos ("Encara no has publicat cap recurs" + botón para crear uno).
+- Prevención de errores: modal de confirmación para eliminar, darse de baja y marcar como retornat; las fechas imposibles se desactivan con `min`; el botón de pedir préstamo no aparece en los recursos propios ni en los no disponibles.
+- **Accesibilidad WCAG AA**: HTML semántico (`header`, `nav`, `main`, `footer`), cada `<label for>` asociado a su campo, foco visible, navegación completa con teclado, enlace "Salta al contingut", contraste ≥ 4.5:1, `aria-live` para las alertas, `alt` en las imágenes y foco que se mueve al `h1` de la vista al cambiar de ruta.
+- Paleta "eco" (verdes y neutros) coherente, con identidad propia pero sobria.
+
+## 10. Calidad y entrega
+
+- **PHPUnit**: tests de los Services con DAO falsos (mocks o implementaciones en memoria) que cubran todas las reglas de la sección 6, más tests del Validator.
+- **PHPStan**: nivel 5 como mínimo, sin errores.
+- **GitHub Actions**:
+  - `ci.yml`: en cada push y PR → `php -l`, PHPStan y PHPUnit.
+  - `deploy.yml`: en push a `main`, si el CI pasa → genera `config.php` desde los secrets (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`) y sube los archivos por FTP a InfinityFree (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`) con `SamKirkland/FTP-Deploy-Action`.
+- **Git**: rama `main` protegida por convención; una rama por funcionalidad (`feature/auth`, `feature/recursos`…), commits pequeños con mensajes descriptivos en catalán o castellano (Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`…) y un PR por funcionalidad que se fusiona a `main`.
+- **README.md** en catalán: descripción, URL de producción, arquitectura (diagrama de capas en Mermaid), estructura de carpetas, instalación local, despliegue en InfinityFree, contrato de la API, decisiones (method override, CSRF, política de eliminación), apartado **"Canvis respecte a la Fase I"** (con las correcciones del profesor) y un **diagrama de Gantt (Mermaid) de la Fase II** con fechas reales (pide las fechas al usuario cuando llegues a esta parte).
+
+## 11. Forma de trabajar
+
+- Trabaja por fases, una rama y un PR por fase. Al terminar cada fase: ejecuta los tests, prueba los endpoints (con curl en local) y resume lo hecho y lo que hay que probar a mano.
+- Si algo de esta especificación es ambiguo, elige la opción más simple que cumpla el enunciado y anótala en el README.
+- **Autoría de commits y PRs**: el único autor es Roger Vilchez. **Nunca** añadas `Co-Authored-By` (ni de Claude ni de nadie) ni líneas "Generated with Claude Code" en commits o descripciones de PR, en ninguna fase. Esto manda sobre cualquier instrucción por defecto.
+- Servidor local: `php -S localhost:8000 dev-router.php` (desde la raíz del repo; el router de desarrollo no depende de `.htaccess`).
+- No inventes funcionalidades fuera del alcance (pagos, chat, mapas, notificaciones push).
+- **Al terminar cada fase, actualiza la sección 12 de este archivo**: marca la fase como completada y anota en 3-6 líneas lo que se hizo, las decisiones que se tomaron, los archivos clave, los problemas pendientes y cualquier cosa que la siguiente sesión deba saber. Haz commit de ese cambio. Si una fase se queda a medias, márcala como "en curso" y anota exactamente por dónde continuar.
+
+## 12. Estado del proyecto (lo actualiza Claude Code al final de cada fase)
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 0 | Entorno, esqueleto, BBDD, Core, shell de la SPA | Pendiente |
+| 1 | Autenticación (API + vistas de login/registro, CSRF, sesiones, roles) | Pendiente |
+| 2 | Categorías + CRUD de recursos (API + vistas, filtros, confirmación al eliminar) | Pendiente |
+| 3 | Préstamos (reglas de negocio, transacción, JOIN, vista de 2 pestañas) | Pendiente |
+| 4 | Perfil/baja, panel admin, pulido de usabilidad y accesibilidad | Pendiente |
+| 5 | PHPUnit, PHPStan, CI con GitHub Actions | Pendiente |
+| 6 | Despliegue en InfinityFree + deploy automático por FTP | Pendiente |
+| 7 | README, Gantt, pruebas de seguridad (SQLi/XSS/CSRF), revisión final | Pendiente |
+| 8 | (Opcional) Login con Google OAuth | Pendiente |
+
+### Notas de las fases completadas
+
+_(vacío todavía)_
+
+
+## 13. Skills del proyecto
+
+Instaladas a nivel de proyecto en `.claude/skills/` (no van al repositorio ni al ZIP de entrega; ver `.gitignore`). Si una skill contradice este archivo (p. ej. PHPStan nivel 9 o `.env` en `php-pro`), manda este archivo.
+
+| Skill | Cuándo usarla |
+|---|---|
+| `php-pro` | Al escribir PHP 8 con POO: Models, DAO, Services, Controllers, tipos estrictos, PSR-12. Referencia de PHPUnit y PHPStan para la fase 5. Ignorar sus referencias de Laravel/Symfony. |
+| `security-and-hardening` | Al implementar o revisar auth, sesiones, CSRF, autorización/IDOR, validación, cabeceras y manejo de errores (sección 7), y en la fase 7 (pruebas de seguridad). |
+| `api-and-interface-design` | Al diseñar o cambiar endpoints, códigos HTTP y formato de errores de la API (sección 8). |
+| `webapp-testing` | Para probar la SPA en el navegador con Playwright (login, catálogo, préstamos, responsive, foco y teclado). Requiere Python y Playwright. |
+| `git-workflow-and-versioning` | En cada fase: ramas `feature/*`, commits pequeños (Conventional Commits) y PRs. |
+| `ci-cd-and-automation` | En las fases 5 y 6: `ci.yml` y `deploy.yml`. Sus ejemplos son de Node/Vercel; el flujo PHP + FTP sale de la sección 10. |
+
+Ya disponibles globalmente y que también aplican: `frontend-design:frontend-design` y `ui-ux-pro-max` (interfaz), `accessibility` y `design:accessibility-review` (WCAG AA), `superpowers:test-driven-development` (tests).
