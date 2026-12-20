@@ -20,9 +20,9 @@ export function pintarNavbar() {
     const dreta = document.getElementById('menu-dreta');
     const u = usuariActual();
 
-    esquerra.replaceChildren(u === null
-        ? item('Inici', '/')
-        : [item('Catàleg', '/cataleg'), item('Els meus recursos', '/meus-recursos')]);
+    esquerra.replaceChildren(...(u === null
+        ? [item('Inici', '/')]
+        : [item('Catàleg', '/cataleg'), item('Els meus recursos', '/meus-recursos')]));
     dreta.replaceChildren();
 
     if (u === null) {
