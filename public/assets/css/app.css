@@ -1,0 +1,83 @@
+/* EcoTrade - paleta "eco": verds i neutres. Contrast de text >= 4.5:1 (WCAG AA). */
+:root {
+    --eco-verd-fosc: #14532d;   /* sobre blanc: 9.4:1 */
+    --eco-verd: #1f6f43;        /* sobre blanc: 6.0:1 */
+    --eco-verd-clar: #e8f3ec;
+    --eco-fons: #f6f8f5;
+    --eco-text: #1f2a24;        /* sobre --eco-fons: 14:1 */
+    --eco-gris: #4b5a52;        /* sobre --eco-fons: 6.8:1 */
+
+    --bs-primary: var(--eco-verd);
+    --bs-primary-rgb: 31, 111, 67;
+    --bs-link-color: var(--eco-verd);
+    --bs-link-color-rgb: 31, 111, 67;
+    --bs-link-hover-color: var(--eco-verd-fosc);
+    --bs-link-hover-color-rgb: 20, 83, 45;
+    --bs-body-color: var(--eco-text);
+    --bs-body-bg: var(--eco-fons);
+}
+
+body { color: var(--eco-text); background: var(--eco-fons); }
+
+.btn-primary {
+    --bs-btn-bg: var(--eco-verd);
+    --bs-btn-border-color: var(--eco-verd);
+    --bs-btn-hover-bg: var(--eco-verd-fosc);
+    --bs-btn-hover-border-color: var(--eco-verd-fosc);
+    --bs-btn-active-bg: var(--eco-verd-fosc);
+    --bs-btn-active-border-color: var(--eco-verd-fosc);
+    --bs-btn-disabled-bg: var(--eco-verd);
+    --bs-btn-disabled-border-color: var(--eco-verd);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--eco-verd);
+    --bs-btn-border-color: var(--eco-verd);
+    --bs-btn-hover-bg: var(--eco-verd);
+    --bs-btn-hover-border-color: var(--eco-verd);
+    --bs-btn-active-bg: var(--eco-verd-fosc);
+    --bs-btn-active-border-color: var(--eco-verd-fosc);
+}
+
+/* Navbar */
+.navbar-eco { background: var(--eco-verd-fosc); }
+.navbar-eco .navbar-brand,
+.navbar-eco .nav-link { color: #fff; }
+.navbar-eco .nav-link:hover,
+.navbar-eco .nav-link:focus { color: #fff; text-decoration: underline; }
+.navbar-eco .nav-link.active { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.navbar-eco .navbar-toggler { border-color: rgba(255, 255, 255, .7); }
+.navbar-eco .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255,255,255,1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* Footer */
+.footer-eco { background: var(--eco-verd-clar); color: var(--eco-gris); border-top: 1px solid #cfe3d6; }
+
+/* Foco visible per a tothom (teclat) */
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.navbar-eco :focus-visible { outline-color: #fff; }
+main:focus, h1:focus { outline: none; }
+
+/* Enllac "Salta al contingut" */
+.skip-link {
+    position: absolute; left: .5rem; top: -4rem; z-index: 2000;
+    background: #fff; color: var(--eco-verd-fosc); padding: .5rem 1rem;
+    border-radius: .375rem; font-weight: 600; text-decoration: none;
+    transition: top .15s ease;
+}
+.skip-link:focus { top: .5rem; }
+
+/* Alertes (apilades a dalt, no tapen la navegacio) */
+.alertes-contenidor {
+    position: fixed; top: .75rem; right: .75rem; left: .75rem; z-index: 1080;
+    max-width: 32rem; margin-left: auto; pointer-events: none;
+}
+.alertes-contenidor .alert { pointer-events: auto; box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15); }
+
+/* Targetes */
+.card-eco { border: 1px solid #d5e3da; border-radius: .75rem; background: #fff; }
+
+/* Moviment reduit */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}

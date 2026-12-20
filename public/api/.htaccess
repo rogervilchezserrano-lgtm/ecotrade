@@ -1,0 +1,4 @@
+# Envia totes les peticions de /api/* al front controller
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]

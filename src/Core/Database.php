@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EcoTrade\Core;
+
+use PDO;
+use PDOException;
+
+/**
+ * Singleton PDO. Sempre sentencies preparades (EMULATE_PREPARES = false).
+ */
+final class Database
+{
+    private static ?PDO $connexio = null;
+
+    private function __construct()
+    {
+    }
+
+    public static function connexio(): PDO
+    {
+        if (self::$connexio === null) {
+            $db = Config::get('db');
+            if (!is_array($db)) {
+                throw new HttpException(503, 'El servei no està disponible ara mateix. Torna-ho a provar més tard.');
+            }
+            $dsn = sprintf(
+                'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+                $db['host'],
+                (int) ($db['port'] ?? 3306),
+                $db['name'],
+                $db['charset'] ?? 'utf8mb4'
+            );
+            try {
+                self::$connexio = new PDO($dsn, (string) $db['user'], (string) $db['pass'], [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_EMULATE_PREPARES => false,
+                ]);
+            } catch (PDOException $e) {
+                // El detall (host, usuari...) nomes va al log, mai al client.
+                error_log('[EcoTrade] Error de connexio a la BBDD: ' . $e->getMessage());
+                throw new HttpException(
+                    503,
+                    'El servei no està disponible ara mateix. Torna-ho a provar més tard.',
+                    [],
+                    $e
+                );
+            }
+        }
+        return self::$connexio;
+    }
+
+    /** Comprova que la BBDD respon. */
+    public static function ping(): bool
+    {
+        $r = self::connexio()->query('SELECT 1')->fetchColumn();
+        return (int) $r === 1;
+    }
+}
