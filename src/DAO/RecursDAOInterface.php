@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EcoTrade\DAO;
+
+use EcoTrade\Models\Recurs;
+
+/**
+ * Filtres del cataleg: categoria (id), estat i text de cerca (ja saneats pel Service).
+ *
+ * @phpstan-type Filtres array{categoria: ?int, estat: ?string, q: ?string}
+ */
+interface RecursDAOInterface
+{
+    /**
+     * Cataleg: exclou els recursos de baixa.
+     *
+     * @param array{categoria: ?int, estat: ?string, q: ?string} $filtres
+     * @return list<Recurs>
+     */
+    public function llistar(array $filtres, int $limit, int $offset): array;
+
+    /** @param array{categoria: ?int, estat: ?string, q: ?string} $filtres */
+    public function comptar(array $filtres): int;
+
+    /** Tots els recursos d'una persona, incloent-hi els de baixa. @return list<Recurs> */
+    public function llistarDelPropietari(int $idPropietari): array;
+
+    public function trobarPerId(int $id): ?Recurs;
+
+    /** Igual que trobarPerId, pero amb SELECT ... FOR UPDATE. Nomes dins enTransaccio(). */
+    public function bloquejarPerId(int $id): ?Recurs;
+
+    public function crear(string $titol, string $descripcio, int $idCategoria, int $idPropietari, string $estat): int;
+
+    public function actualitzar(int $id, string $titol, string $descripcio, int $idCategoria, string $estat): void;
+
+    public function marcarBaixa(int $id): void;
+
+    /** DELETE fisic. @throws RestriccioException si te prestecs */
+    public function eliminar(int $id): void;
+
+    /** Te algun prestec (en qualsevol estat). Temporal: a la fase 3 passa a PrestecDAO. */
+    public function teHistorial(int $id): bool;
+
+    /** Te un prestec actiu. Temporal: a la fase 3 passa a PrestecDAO. */
+    public function teActiu(int $id): bool;
+
+    /**
+     * Executa $tasca dins una transaccio (commit si acaba, rollback si llanca).
+     *
+     * @template T
+     * @param callable(): T $tasca
+     * @return T
+     */
+    public function enTransaccio(callable $tasca): mixed;
+}

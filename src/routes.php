@@ -3,12 +3,18 @@
 declare(strict_types=1);
 
 use EcoTrade\Controllers\AuthController;
+use EcoTrade\Controllers\CategoriaController;
 use EcoTrade\Controllers\HealthController;
+use EcoTrade\Controllers\RecursController;
 use EcoTrade\Core\Csrf;
 use EcoTrade\Core\Router;
 use EcoTrade\Core\SessionInterface;
+use EcoTrade\DAO\MySQLCategoriaDAO;
+use EcoTrade\DAO\MySQLRecursDAO;
 use EcoTrade\DAO\MySQLUsuariDAO;
 use EcoTrade\Services\AuthService;
+use EcoTrade\Services\CategoriaService;
+use EcoTrade\Services\RecursService;
 
 /**
  * Definicio de les rutes de l'API (ruta relativa a /api/) i cablejat manual de dependencies.
@@ -26,6 +32,21 @@ return static function (Router $router, SessionInterface $session, Csrf $csrf): 
     $router->post('auth/login', [$authCtrl, 'login']);
     $router->post('auth/logout', [$authCtrl, 'logout']);
     $router->get('auth/me', [$authCtrl, 'me']);
+
+    $categoriaDao = new MySQLCategoriaDAO();
+    $catCtrl = new CategoriaController(new CategoriaService($categoriaDao), $auth);
+    $router->get('categories', [$catCtrl, 'llistar']);
+    $router->post('categories', [$catCtrl, 'crear']);
+    $router->put('categories/{id}', [$catCtrl, 'actualitzar']);
+    $router->delete('categories/{id}', [$catCtrl, 'eliminar']);
+
+    $recursCtrl = new RecursController(new RecursService(new MySQLRecursDAO(), $categoriaDao, $auth), $auth);
+    $router->get('recursos', [$recursCtrl, 'llistar']);
+    $router->get('recursos/meus', [$recursCtrl, 'meus']); // abans de recursos/{id}
+    $router->get('recursos/{id}', [$recursCtrl, 'mostrar']);
+    $router->post('recursos', [$recursCtrl, 'crear']);
+    $router->put('recursos/{id}', [$recursCtrl, 'actualitzar']);
+    $router->delete('recursos/{id}', [$recursCtrl, 'eliminar']);
 
     return $auth;
 };

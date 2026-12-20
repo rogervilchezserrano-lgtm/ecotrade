@@ -81,3 +81,22 @@ main:focus, h1:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
 }
+
+.text-eco-gris { color: var(--eco-gris); }
+
+/* Badges d'estat: color + text, contrast >= 4.5:1 */
+.badge-estat { font-weight: 600; font-size: .8rem; padding: .4em .65em; }
+.estat-disponible { background: #14532d; color: #fff; }
+.estat-prestat { background: #fde68a; color: #5b3a00; }
+.estat-no-disponible { background: #e5e7eb; color: #374151; }
+.estat-baixa { background: #374151; color: #fff; }
+.categoria-badge { color: var(--eco-gris) !important; font-weight: 500; }
+
+/* Targetes de recurs */
+.targeta-recurs { transition: box-shadow .15s ease, border-color .15s ease; }
+.targeta-recurs:hover { border-color: var(--eco-verd); box-shadow: 0 .25rem .75rem rgba(20, 83, 45, .12); }
+.targeta-recurs:focus-within { border-color: var(--eco-verd); }
+.targeta-baixa { opacity: .8; background: #f1f3f1; }
+.targeta-accio { position: relative; z-index: 2; }
+.descripcio-recurs { white-space: pre-line; overflow-wrap: anywhere; }
+.pagination { --bs-pagination-active-bg: var(--eco-verd); --bs-pagination-active-border-color: var(--eco-verd); --bs-pagination-color: var(--eco-verd); }

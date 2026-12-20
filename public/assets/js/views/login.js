@@ -39,7 +39,7 @@ export async function vistaLogin(params, contenidor) {
             try {
                 const u = await login(email.input.value, pass.input.value);
                 alertaExit(`Hola, ${u.nom}! Has iniciat la sessió.`);
-                navegar(retornPendent() || '/');
+                navegar(retornPendent() || '/cataleg');
             } catch (e) {
                 if (!mostrarErrorsServidor(form, e.errors)) { alertaError(e.message); }
                 pass.input.value = '';
