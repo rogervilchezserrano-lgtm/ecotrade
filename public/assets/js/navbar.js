@@ -22,7 +22,7 @@ export function pintarNavbar() {
 
     esquerra.replaceChildren(...(u === null
         ? [item('Inici', '/')]
-        : [item('Catàleg', '/cataleg'), item('Els meus recursos', '/meus-recursos')]));
+        : [item('Catàleg', '/cataleg'), item('Els meus recursos', '/meus-recursos'), item('Els meus préstecs', '/prestecs')]));
     dreta.replaceChildren();
 
     if (u === null) {
