@@ -14,14 +14,20 @@ $arrel = is_dir(dirname(__DIR__, 2) . '/src') ? dirname(__DIR__, 2) : dirname(__
 require $arrel . '/src/autoload.php';
 
 use EcoTrade\Core\Config;
+use EcoTrade\Core\Csrf;
 use EcoTrade\Core\ErrorHandler;
 use EcoTrade\Core\Request;
 use EcoTrade\Core\Router;
+use EcoTrade\Core\Session;
 
 ErrorHandler::registrar();
 Config::init($arrel);
 
+$session = new Session();
+$csrf = new Csrf($session);
 $router = new Router();
-(require $arrel . '/src/routes.php')($router);
+(require $arrel . '/src/routes.php')($router, $session, $csrf);
 
-$router->dispatch(Request::fromGlobals())->send();
+$request = Request::fromGlobals();
+$csrf->verificar($request); // tota peticio que no sigui GET necessita X-CSRF-Token
+$router->dispatch($request)->send();
