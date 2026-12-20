@@ -60,8 +60,11 @@ async function pintar(params, zona, enfocarTitol) {
     if (r.pot_sollicitar) {
         const botoSollicitar = el('button', { type: 'button', class: 'btn btn-primary', id: 'btn-sollicitar', text: 'Sol·licita el préstec' });
         botoSollicitar.addEventListener('click', async () => {
-            const prestec = await demanarPrestec(r);
-            if (prestec === null) { return; }
+            const { prestec, obsolet } = await demanarPrestec(r);
+            if (prestec === null) {
+                if (obsolet) { await pintar(params, zona, false); } // algu l'ha demanat abans: es mostra l'estat real
+                return;
+            }
             botoSollicitar.disabled = true;
             mostrarAlerta('success', `Préstec registrat! Retorna-ho abans del ${formatData(prestec.data_retorn_prev)}.`, 9000);
             await pintar(params, zona, true);

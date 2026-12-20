@@ -1,5 +1,6 @@
 // Modal accessible per demanar un prestec: pas 1 (dates) i pas 2 (resum abans de confirmar).
-// Retorna una promesa amb el prestec creat, o null si es cancel·la.
+// Retorna una promesa amb { prestec, obsolet }: prestec es el prestec creat (o null si es cancel·la) i
+// obsolet es true si el servidor ha respost 409 (l'estat del recurs ja no es el que mostrava la pagina).
 import { post } from '../api.js';
 import { afegirDies, dataISO, el, formatData } from '../dom.js';
 import { crearCamp, marcarError, mentreEnvia, mostrarErrorsServidor, validarFormulari } from '../forms.js';
@@ -9,7 +10,7 @@ let comptador = 0;
 
 function dies(inici, retorn) {
     const ms = new Date(`${retorn}T00:00:00`) - new Date(`${inici}T00:00:00`);
-    return Math.round(ms / 86400000) + 1;
+    return Math.round(ms / 86400000);
 }
 
 export function demanarPrestec(recurs) {
@@ -19,6 +20,7 @@ export function demanarPrestec(recurs) {
         const origen = document.activeElement;
         const avui = dataISO();
         let resultat = null;
+        let obsolet = false;
         let pas = 1;
 
         const inici = crearCamp({ id: 'data_inici', etiqueta: 'Data d\'inici', tipus: 'date', ajuda: 'No pot ser anterior a avui.' });
@@ -125,12 +127,9 @@ export function demanarPrestec(recurs) {
                 } catch (err) {
                     // 422: errors per camp (es torna al pas 1). 409 i la resta: missatge dins el modal.
                     anarAPas(1);
-                    if (!mostrarErrorsServidor(form, err.errors)) {
-                        mostrarError(err.message);
-                        errorGeneral.focus?.();
-                    } else {
-                        mostrarError(err.message);
-                    }
+                    obsolet ||= err.status === 409;
+                    mostrarError(err.message);
+                    mostrarErrorsServidor(form, err.errors); // el focus va al primer camp amb error, si n'hi ha
                 }
             });
         });
@@ -140,7 +139,7 @@ export function demanarPrestec(recurs) {
             modal.dispose();
             modalEl.remove();
             if (origen instanceof HTMLElement && origen.isConnected) { origen.focus(); }
-            resolve(resultat);
+            resolve({ prestec: resultat, obsolet });
         });
         modal.show();
     });

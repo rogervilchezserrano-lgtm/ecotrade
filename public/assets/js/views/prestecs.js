@@ -136,9 +136,8 @@ export async function vistaPrestecs(params, contenidor) {
         const etiquetaPersona = tots ? 'Propietari/ària → sol·licitant' : (pestanya.rol === 'sollicitant' ? 'Propietari/ària' : 'Sol·licitant');
         const real = (p) => (p.data_retorn_real ? formatData(p.data_retorn_real) : '-');
 
-        const taula = el('div', { class: 'table-responsive d-none d-md-block card-eco' },
-            el('table', { class: 'table align-middle mb-0' },
-                el('caption', { class: 'visually-hidden', text: `${pestanya.text}: ${prestecs.length} préstecs` }),
+        const taula = el('div', { class: 'd-none d-lg-block card-eco overflow-hidden' }, el('div', { class: 'table-responsive' },
+            el('table', { class: 'table align-middle mb-0', 'aria-label': `${pestanya.text}: ${prestecs.length} préstecs` },
                 el('thead', {}, el('tr', {},
                     ['Recurs', 'Categoria', etiquetaPersona, 'Inici', 'Retorn previst', 'Retornat el', 'Estat', 'Acció']
                         .map((t) => el('th', { scope: 'col', text: t })))),
@@ -150,9 +149,9 @@ export async function vistaPrestecs(params, contenidor) {
                     el('td', { text: formatData(p.data_retorn_prev) }),
                     el('td', { text: real(p) }),
                     el('td', {}, badgePrestec(p.estat)),
-                    el('td', {}, celaRetorn(p)))))));
+                    el('td', {}, celaRetorn(p))))))));
 
-        const targetes = el('div', { class: 'd-md-none d-grid gap-3' }, prestecs.map((p) => {
+        const targetes = el('div', { class: 'd-lg-none d-grid gap-3' }, prestecs.map((p) => {
             const dada = (t, v) => [el('dt', { class: 'col-5 fw-normal text-eco-gris', text: t }), el('dd', { class: 'col-7 mb-1', text: v })];
             return el('article', { class: `card-eco p-3${p.estat === 'retardat' ? ' targeta-prestec-retardat' : ''}` },
                 el('div', { class: 'd-flex justify-content-between align-items-start gap-2 mb-2' },
