@@ -28,6 +28,13 @@ export function rutaActual() {
     return hash === '' ? '/' : hash.split('?')[0];
 }
 
+/** Parametres de la query dins del hash (#/cataleg?q=trepant&page=2). */
+export function consultaActual() {
+    const hash = window.location.hash.replace(/^#/, '');
+    const pos = hash.indexOf('?');
+    return new URLSearchParams(pos === -1 ? '' : hash.slice(pos + 1));
+}
+
 export function navegar(ruta) {
     window.location.hash = '#' + ruta;
 }

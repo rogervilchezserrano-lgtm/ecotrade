@@ -3,10 +3,15 @@
 
 /**
  * Crea un grup <div> amb <label for>, <input> i un bloc d'error associat amb aria-describedby.
- * opcions: { id, etiqueta, tipus, requerit, minlength, maxlength, autocomplete, ajuda }
+ * opcions: { id, etiqueta, tipus, requerit, minlength, maxlength, autocomplete, ajuda, files, opcionsSelect, comptador }
+ *   tipus 'textarea' (amb `files`) o 'select' (amb `opcionsSelect`: [{ valor, text }]).
+ *   comptador: mostra "n / maxlength" i s'actualitza en escriure.
  */
 export function crearCamp(opcions) {
-    const { id, etiqueta, tipus = 'text', requerit = true, minlength, maxlength, autocomplete, ajuda } = opcions;
+    const {
+        id, etiqueta, tipus = 'text', requerit = true, minlength, maxlength, autocomplete, ajuda,
+        files = 5, opcionsSelect = [], comptador = false,
+    } = opcions;
 
     const grup = document.createElement('div');
     grup.className = 'mb-3';
@@ -16,11 +21,27 @@ export function crearCamp(opcions) {
     label.htmlFor = id;
     label.textContent = etiqueta;
 
-    const input = document.createElement('input');
-    input.className = 'form-control';
+    let input;
+    if (tipus === 'textarea') {
+        input = document.createElement('textarea');
+        input.rows = files;
+        input.className = 'form-control';
+    } else if (tipus === 'select') {
+        input = document.createElement('select');
+        input.className = 'form-select';
+        for (const { valor, text } of opcionsSelect) {
+            const o = document.createElement('option');
+            o.value = valor;
+            o.textContent = text;
+            input.append(o);
+        }
+    } else {
+        input = document.createElement('input');
+        input.className = 'form-control';
+        input.type = tipus;
+    }
     input.id = id;
     input.name = id;
-    input.type = tipus;
     input.required = requerit;
     if (minlength) { input.minLength = minlength; }
     if (maxlength) { input.maxLength = maxlength; }
@@ -36,6 +57,18 @@ export function crearCamp(opcions) {
         small.textContent = ajuda;
         descripcions.push(small.id);
         grup.append(small);
+    }
+
+    if (comptador && maxlength) {
+        const c = document.createElement('div');
+        c.className = 'form-text text-end';
+        c.id = `${id}-comptador`;
+        const act = () => { c.textContent = `${input.value.length} / ${maxlength}`; };
+        input.addEventListener('input', act);
+        act();
+        descripcions.push(c.id);
+        grup.append(c);
+        input.comptadorActualitza = act; // per refrescar-lo quan s'omple per codi
     }
 
     const error = document.createElement('div');

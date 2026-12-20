@@ -1,7 +1,13 @@
 import { get } from '../api.js';
+import { usuariActual } from '../auth.js';
+import { navegar } from '../router.js';
 import { crearSpinner } from '../ui.js';
 
 export async function vistaBenvinguda(params, contenidor) {
+    if (usuariActual() !== null) {
+        navegar('/cataleg'); // l'inici d'una persona amb sessio es el cataleg
+        return;
+    }
     const h1 = document.createElement('h1');
     h1.className = 'h2 text-primary';
     h1.textContent = 'Et donem la benvinguda a EcoTrade';
