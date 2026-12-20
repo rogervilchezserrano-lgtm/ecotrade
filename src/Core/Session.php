@@ -6,12 +6,13 @@ namespace EcoTrade\Core;
 
 /**
  * Sessio PHP amb cookie HttpOnly, SameSite=Lax i Secure si hi ha HTTPS.
+ * S'inicia de manera mandrosa (nomes quan es necessita).
  */
-final class Session
+final class Session implements SessionInterface
 {
     public const NOM = 'ecotrade_sid';
 
-    public static function iniciar(): void
+    private function iniciar(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
@@ -19,6 +20,8 @@ final class Session
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
         session_name(self::NOM);
         session_set_cookie_params([
             'lifetime' => 0,
@@ -27,32 +30,36 @@ final class Session
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
-        ini_set('session.use_strict_mode', '1');
-        ini_set('session.use_only_cookies', '1');
         session_start();
     }
 
-    public static function get(string $clau, mixed $defecte = null): mixed
+    public function get(string $clau, mixed $defecte = null): mixed
     {
-        self::iniciar();
+        $this->iniciar();
         return $_SESSION[$clau] ?? $defecte;
     }
 
-    public static function set(string $clau, mixed $valor): void
+    public function set(string $clau, mixed $valor): void
     {
-        self::iniciar();
+        $this->iniciar();
         $_SESSION[$clau] = $valor;
     }
 
-    public static function regenerar(): void
+    public function remove(string $clau): void
     {
-        self::iniciar();
+        $this->iniciar();
+        unset($_SESSION[$clau]);
+    }
+
+    public function regenerar(): void
+    {
+        $this->iniciar();
         session_regenerate_id(true);
     }
 
-    public static function destruir(): void
+    public function destruir(): void
     {
-        self::iniciar();
+        $this->iniciar();
         $_SESSION = [];
         $p = session_get_cookie_params();
         if (!headers_sent()) {
