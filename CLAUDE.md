@@ -189,7 +189,7 @@ Feedback del profesor sobre los prototipos: faltaban la pantalla de login, la ve
 
 | Fase | Contenido | Estado |
 |---|---|---|
-| 0 | Entorno, esqueleto, BBDD, Core, shell de la SPA | Pendiente |
+| 0 | Entorno, esqueleto, BBDD, Core, shell de la SPA | Completada |
 | 1 | Autenticación (API + vistas de login/registro, CSRF, sesiones, roles) | Pendiente |
 | 2 | Categorías + CRUD de recursos (API + vistas, filtros, confirmación al eliminar) | Pendiente |
 | 3 | Préstamos (reglas de negocio, transacción, JOIN, vista de 2 pestañas) | Pendiente |
@@ -201,7 +201,11 @@ Feedback del profesor sobre los prototipos: faltaban la pantalla de login, la ve
 
 ### Notas de las fases completadas
 
-_(vacío todavía)_
+**Fase 0 (completada)**
+- Entorno (Windows): PHP 8.2.36 (winget, `php.ini` creado a mano con pdo_mysql), MariaDB 13.1 como servicio, Composer en `C:\Users\vilch\composer-bin`, gh. XAMPP no se pudo usar (SourceForge da 403). BBDD local `ecotrade`, usuario `ecotrade_app` (contraseña solo en `config/config.php`). Si un terminal no encuentra `php`/`composer`/`gh`, hay que refrescar el PATH.
+- Hecho: estructura de la sección 3, autoloader PSR-4 (`src/autoload.php`, namespace `EcoTrade\`), `schema.sql` (política de eliminación corregida, CHECK verificado) y `seed.sql` (admin + 4 usuarios, 6 categorías, 16 recursos, 7 préstamos con fechas relativas a `CURDATE()`; contraseñas dev: `Admin-2026` / `Usuari-2026`, solo desarrollo), Core (`Config`, `Database`, `Request`, `Response`, `Router`, `Session`, `ErrorHandler`, `HttpException`), `GET api/health`, SPA mínima con router por hash, `ui.js` (alertas, `escapeHtml`, spinner) y `api.js` (method override y hueco para `setCsrfToken`).
+- Decisiones: servidor local con `php -S localhost:8000 dev-router.php` (no usa `.htaccess`). Rutas de la API se declaran en `src/routes.php` (cada fase añade las suyas; los gestores reciben `(Request, array $params)` y devuelven `Response`). `public/api/index.php` detecta la raíz (`src/` dos niveles arriba en local, o `htdocs/` en InfinityFree). Deploy: contenido de `public/` en la raíz de `htdocs/` y `src/`, `config/`, `database/` como carpetas hermanas con `.htaccess` `Require all denied`.
+- Pendiente / a tener en cuenta: `Csrf`, `Validator` y `Sanitizer` no existen todavía (fase 1). La CSP del `.htaccess` está sin probar en InfinityFree (fase 6; puede inyectar scripts propios). Bootstrap fijado a 5.3.9 con SRI sha384. `composer install` aún no se ha ejecutado (fase 5). `database/schema.sql` no hace DROP; para reimportar en local hay que borrar las tablas.
 
 
 ## 13. Skills del proyecto
