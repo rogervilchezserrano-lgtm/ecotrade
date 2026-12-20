@@ -31,6 +31,13 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
         return is_array($fila) ? Usuari::desDeFila($fila) : null;
     }
 
+    public function bloquejar(int $id): bool
+    {
+        $st = $this->pdo()->prepare('SELECT id_usuari FROM usuaris WHERE id_usuari = :id FOR UPDATE');
+        $st->execute([':id' => $id]);
+        return $st->fetchColumn() !== false;
+    }
+
     public function trobarPerEmail(string $email): ?Usuari
     {
         $st = $this->pdo()->prepare(

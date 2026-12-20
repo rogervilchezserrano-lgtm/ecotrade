@@ -43,7 +43,7 @@ final class RecursController extends BaseController
     public function mostrar(Request $request, array $params = []): Response
     {
         $usuari = $this->auth->requerirSessio();
-        return Response::ok($this->recursos->obtenir(self::idDeRuta($params), $usuari)->aArray());
+        return Response::ok($this->recursos->detall(self::idDeRuta($params), $usuari));
     }
 
     /** @param array<int, string> $params */

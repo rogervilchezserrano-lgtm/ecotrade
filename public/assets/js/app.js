@@ -7,6 +7,7 @@ import { vistaBenvinguda } from './views/benvinguda.js';
 import { vistaLogin } from './views/login.js';
 import { vistaNoTrobada } from './views/no-trobada.js';
 import { vistaMeusRecursos } from './views/meus-recursos.js';
+import { vistaPrestecs } from './views/prestecs.js';
 import { vistaPerfil } from './views/perfil.js';
 import { vistaRecursDetall } from './views/recurs-detall.js';
 import { vistaRecursEditar, vistaRecursNou } from './views/recurs-form.js';
@@ -20,6 +21,7 @@ afegirRuta('/recurs/:id', vistaRecursDetall, { sessio: true });
 afegirRuta('/meus-recursos', vistaMeusRecursos, { sessio: true });
 afegirRuta('/recursos/nou', vistaRecursNou, { sessio: true });
 afegirRuta('/recursos/:id/editar', vistaRecursEditar, { sessio: true });
+afegirRuta('/prestecs', vistaPrestecs, { sessio: true });
 afegirRuta('/perfil', vistaPerfil, { sessio: true });
 definirNoTrobada(vistaNoTrobada);
 

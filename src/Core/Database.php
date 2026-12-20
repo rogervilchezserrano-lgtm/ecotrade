@@ -38,6 +38,9 @@ final class Database
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES => false,
                 ]);
+                // Espera maxima per un bloqueig: ha de ser menor que el max_execution_time de PHP (30 s) perque
+                // el 1205 arribi al ErrorHandler (409 amable) abans que PHP mati la peticio.
+                self::$connexio->exec('SET SESSION innodb_lock_wait_timeout = 10');
             } catch (PDOException $e) {
                 // El detall (host, usuari...) nomes va al log, mai al client.
                 error_log('[EcoTrade] Error de connexio a la BBDD: ' . $e->getMessage());

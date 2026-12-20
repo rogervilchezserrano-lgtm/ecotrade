@@ -7,7 +7,9 @@ namespace EcoTrade\Services;
 use EcoTrade\Core\HttpException;
 use EcoTrade\Core\Sanitizer;
 use EcoTrade\Core\Validator;
+use Closure;
 use EcoTrade\DAO\CategoriaDAOInterface;
+use EcoTrade\DAO\PrestecDAOInterface;
 use EcoTrade\DAO\RecursDAOInterface;
 use EcoTrade\DAO\RestriccioException;
 use EcoTrade\Models\Recurs;
@@ -24,11 +26,22 @@ final class RecursService
     private const ESTATS_FILTRE = ['disponible', 'prestat', 'no_disponible'];
     private const MSG_NO_TROBAT = 'Recurs no trobat.';
 
+    private readonly Closure $rellotge;
+
+    /** @param (callable(): int)|null $rellotge Temps actual (UNIX); injectable per als tests */
     public function __construct(
         private readonly RecursDAOInterface $recursos,
         private readonly CategoriaDAOInterface $categories,
-        private readonly AuthService $auth
+        private readonly AuthService $auth,
+        private readonly PrestecDAOInterface $prestecs,
+        ?callable $rellotge = null
     ) {
+        $this->rellotge = $rellotge !== null ? Closure::fromCallable($rellotge) : static fn (): int => time();
+    }
+
+    private function avui(): string
+    {
+        return date('Y-m-d', ($this->rellotge)());
     }
 
     /**
@@ -94,6 +107,37 @@ final class RecursService
             throw new HttpException(404, self::MSG_NO_TROBAT);
         }
         return $recurs;
+    }
+
+    /**
+     * Detall per a la interficie: el recurs mes el que cal saber per decidir si es pot demanar
+     * i fins quan esta prestat. Qui el te nomes es mostra a la persona propietaria i a admin.
+     *
+     * @return array<string, mixed>
+     */
+    public function detall(int $id, Usuari $usuari): array
+    {
+        $recurs = $this->obtenir($id, $usuari);
+        $dades = $recurs->aArray();
+        $dades['pot_sollicitar'] = $recurs->estat === 'disponible' && $recurs->idPropietari !== $usuari->id;
+        $dades['prestec_actual'] = null;
+
+        if ($recurs->estat === 'prestat') {
+            $prestec = $this->prestecs->trobarActiuDelRecurs($id, $this->avui());
+            if ($prestec !== null) {
+                $actual = [
+                    'data_retorn_prev' => $prestec->dataRetornPrev,
+                    'estat' => $prestec->estatCalculat,
+                ];
+                if ($usuari->esAdmin() || $usuari->id === $recurs->idPropietari) {
+                    $actual['id'] = $prestec->id;
+                    $actual['sollicitant'] = ['id' => $prestec->idSollicitant, 'nom' => $prestec->nomSollicitant];
+                    $actual['data_inici'] = $prestec->dataInici;
+                }
+                $dades['prestec_actual'] = $actual;
+            }
+        }
+        return $dades;
     }
 
     /** @param array<string, mixed> $dades */
@@ -163,11 +207,11 @@ final class RecursService
             if ($recurs === null) {
                 throw new HttpException(404, self::MSG_NO_TROBAT);
             }
-            if ($this->recursos->teActiu($id)) {
+            if ($this->prestecs->teActiu($id)) {
                 throw new HttpException(409, 'No es pot eliminar un recurs que té un préstec actiu. Espera que es retorni.');
             }
 
-            if (!$this->recursos->teHistorial($id)) {
+            if (!$this->prestecs->teHistorial($id)) {
                 try {
                     $this->recursos->eliminar($id);
                 } catch (RestriccioException) {

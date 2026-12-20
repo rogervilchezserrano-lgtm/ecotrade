@@ -5,15 +5,18 @@ declare(strict_types=1);
 use EcoTrade\Controllers\AuthController;
 use EcoTrade\Controllers\CategoriaController;
 use EcoTrade\Controllers\HealthController;
+use EcoTrade\Controllers\PrestecController;
 use EcoTrade\Controllers\RecursController;
 use EcoTrade\Core\Csrf;
 use EcoTrade\Core\Router;
 use EcoTrade\Core\SessionInterface;
 use EcoTrade\DAO\MySQLCategoriaDAO;
+use EcoTrade\DAO\MySQLPrestecDAO;
 use EcoTrade\DAO\MySQLRecursDAO;
 use EcoTrade\DAO\MySQLUsuariDAO;
 use EcoTrade\Services\AuthService;
 use EcoTrade\Services\CategoriaService;
+use EcoTrade\Services\PrestecService;
 use EcoTrade\Services\RecursService;
 
 /**
@@ -21,7 +24,8 @@ use EcoTrade\Services\RecursService;
  * Cada fase afegeix aqui les seves rutes.
  */
 return static function (Router $router, SessionInterface $session, Csrf $csrf): AuthService {
-    $auth = new AuthService(new MySQLUsuariDAO(), $session);
+    $usuariDao = new MySQLUsuariDAO();
+    $auth = new AuthService($usuariDao, $session);
 
     $health = new HealthController();
     $router->get('health', [$health, 'index']);
@@ -40,13 +44,20 @@ return static function (Router $router, SessionInterface $session, Csrf $csrf): 
     $router->put('categories/{id}', [$catCtrl, 'actualitzar']);
     $router->delete('categories/{id}', [$catCtrl, 'eliminar']);
 
-    $recursCtrl = new RecursController(new RecursService(new MySQLRecursDAO(), $categoriaDao, $auth), $auth);
+    $recursDao = new MySQLRecursDAO();
+    $prestecDao = new MySQLPrestecDAO();
+    $recursCtrl = new RecursController(new RecursService($recursDao, $categoriaDao, $auth, $prestecDao), $auth);
     $router->get('recursos', [$recursCtrl, 'llistar']);
     $router->get('recursos/meus', [$recursCtrl, 'meus']); // abans de recursos/{id}
     $router->get('recursos/{id}', [$recursCtrl, 'mostrar']);
     $router->post('recursos', [$recursCtrl, 'crear']);
     $router->put('recursos/{id}', [$recursCtrl, 'actualitzar']);
     $router->delete('recursos/{id}', [$recursCtrl, 'eliminar']);
+
+    $prestecCtrl = new PrestecController(new PrestecService($prestecDao, $recursDao, $usuariDao, $auth), $auth);
+    $router->get('prestecs', [$prestecCtrl, 'llistar']);
+    $router->post('prestecs', [$prestecCtrl, 'crear']);
+    $router->put('prestecs/{id}/retorn', [$prestecCtrl, 'retornar']);
 
     return $auth;
 };

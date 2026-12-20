@@ -90,6 +90,12 @@ main:focus, h1:focus { outline: none; }
 .estat-prestat { background: #fde68a; color: #5b3a00; }
 .estat-no-disponible { background: #e5e7eb; color: #374151; }
 .estat-baixa { background: #374151; color: #fff; }
+.prestec-actiu { background: #dbeafe; color: #1e3a8a; }
+.prestec-retornat { background: #e5e7eb; color: #374151; }
+.prestec-retardat { background: #b91c1c; color: #fff; }
+.fila-retardada > * { background-color: #fef2f2 !important; }
+.fila-retardada > :first-child { box-shadow: inset 4px 0 0 #b91c1c; }
+.targeta-prestec-retardat { border-left: 4px solid #b91c1c; }
 .categoria-badge { color: var(--eco-gris) !important; font-weight: 500; }
 
 /* Targetes de recurs */
