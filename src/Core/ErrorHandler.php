@@ -59,12 +59,23 @@ final class ErrorHandler
             $e->getTraceAsString()
         ));
 
+        if ($e instanceof PDOException && self::esErrorDeBloqueig($e)) {
+            Response::error(409, 'El recurs s\'està actualitzant, torna-ho a provar.')->send();
+            return;
+        }
+
         if ($e instanceof PDOException && self::esErrorDeConnexio($e)) {
             Response::error(503, 'El servei no està disponible ara mateix. Torna-ho a provar més tard.')->send();
             return;
         }
 
         Response::error(500, 'S\'ha produït un error inesperat. Torna-ho a provar més tard.')->send();
+    }
+
+    private static function esErrorDeBloqueig(PDOException $e): bool
+    {
+        // 1213 deadlock (la transaccio ja s'ha desfet), 1205 lock wait timeout
+        return in_array((int) ($e->errorInfo[1] ?? 0), [1213, 1205], true);
     }
 
     private static function esErrorDeConnexio(PDOException $e): bool

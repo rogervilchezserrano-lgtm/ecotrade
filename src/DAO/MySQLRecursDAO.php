@@ -102,9 +102,16 @@ final class MySQLRecursDAO implements RecursDAOInterface
 
     private function trobar(int $id, bool $bloquejar): ?Recurs
     {
-        // FOR UPDATE nomes bloqueja la fila de recursos (les taules del JOIN s'accedeixen en lectura).
-        $sql = self::SELECT . ' WHERE r.id_recurs = :id' . ($bloquejar ? ' FOR UPDATE' : '');
-        $st = $this->pdo()->prepare($sql);
+        if ($bloquejar) {
+            // Un FOR UPDATE sobre la JOIN bloquejaria tambe les files de categories i usuaris (propietari/a):
+            // es bloqueja nomes la fila del recurs i despres es llegeix amb la JOIN normal.
+            $lock = $this->pdo()->prepare('SELECT id_recurs FROM recursos WHERE id_recurs = :id FOR UPDATE');
+            $lock->execute([':id' => $id]);
+            if ($lock->fetchColumn() === false) {
+                return null;
+            }
+        }
+        $st = $this->pdo()->prepare(self::SELECT . ' WHERE r.id_recurs = :id');
         $st->execute([':id' => $id]);
         $fila = $st->fetch();
         return is_array($fila) ? Recurs::desDeFila($fila) : null;
@@ -160,18 +167,10 @@ final class MySQLRecursDAO implements RecursDAOInterface
         }
     }
 
-    public function teHistorial(int $id): bool
+    public function canviarEstat(int $id, string $estat): void
     {
-        $st = $this->pdo()->prepare('SELECT EXISTS(SELECT 1 FROM prestecs WHERE id_recurs = :id)');
-        $st->execute([':id' => $id]);
-        return (int) $st->fetchColumn() === 1;
-    }
-
-    public function teActiu(int $id): bool
-    {
-        $st = $this->pdo()->prepare("SELECT EXISTS(SELECT 1 FROM prestecs WHERE id_recurs = :id AND estat = 'actiu')");
-        $st->execute([':id' => $id]);
-        return (int) $st->fetchColumn() === 1;
+        $st = $this->pdo()->prepare('UPDATE recursos SET estat = :estat WHERE id_recurs = :id');
+        $st->execute([':estat' => $estat, ':id' => $id]);
     }
 
     public function enTransaccio(callable $tasca): mixed

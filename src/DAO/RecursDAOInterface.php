@@ -41,11 +41,8 @@ interface RecursDAOInterface
     /** DELETE fisic. @throws RestriccioException si te prestecs */
     public function eliminar(int $id): void;
 
-    /** Te algun prestec (en qualsevol estat). Temporal: a la fase 3 passa a PrestecDAO. */
-    public function teHistorial(int $id): bool;
-
-    /** Te un prestec actiu. Temporal: a la fase 3 passa a PrestecDAO. */
-    public function teActiu(int $id): bool;
+    /** Canvia nomes l'estat (p. ex. disponible <-> prestat en crear o retornar un prestec). */
+    public function canviarEstat(int $id, string $estat): void;
 
     /**
      * Executa $tasca dins una transaccio (commit si acaba, rollback si llanca).

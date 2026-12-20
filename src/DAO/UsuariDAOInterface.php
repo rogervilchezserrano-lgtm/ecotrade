@@ -10,6 +10,9 @@ interface UsuariDAOInterface
 {
     public function trobarPerId(int $id): ?Usuari;
 
+    /** Bloqueja la fila de la persona (FOR UPDATE) per serialitzar-ne els prestecs. Nomes dins una transaccio. */
+    public function bloquejar(int $id): bool;
+
     public function trobarPerEmail(string $email): ?Usuari;
 
     /**

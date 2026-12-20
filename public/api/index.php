@@ -20,6 +20,9 @@ use EcoTrade\Core\Request;
 use EcoTrade\Core\Router;
 use EcoTrade\Core\Session;
 
+// Unica zona horaria de l'aplicacio: "avui" es calcula sempre a PHP i es passa a les consultes.
+date_default_timezone_set('Europe/Madrid');
+
 ErrorHandler::registrar();
 Config::init($arrel);
 
