@@ -1,0 +1,171 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # BBDD de proves (el servei MariaDB de cada job). Les llegeix Config i tests/bootstrap.php.
+  ECOTRADE_DB_HOST: 127.0.0.1
+  ECOTRADE_DB_PORT: 3306
+  ECOTRADE_DB_NAME: ecotrade_test
+  ECOTRADE_DB_USER: ecotrade_test
+  ECOTRADE_DB_PASS: ecotrade_test_pw
+
+jobs:
+  php:
+    name: PHP (lint, PHPStan, PHPUnit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root-nomes-per-al-ci
+          MARIADB_DATABASE: ecotrade_test
+          MARIADB_USER: ecotrade_test
+          MARIADB_PASSWORD: ecotrade_test_pw
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.2 amb pcov
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Cache de Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Instal·la les dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Lint (php -l)
+        run: composer lint
+
+      - name: PHPStan (nivell 9)
+        run: composer stan -- --no-progress
+
+      - name: PHPUnit (unit + integracio) amb cobertura
+        run: vendor/bin/phpunit --coverage-text=coverage.txt --coverage-clover=coverage.xml --colors=never
+
+      - name: Resum de cobertura
+        if: always()
+        run: |
+          {
+            echo '### Cobertura de codi (pcov)'
+            echo
+            if [ -f coverage.txt ]; then
+              echo '```'
+              sed -n '/Summary:/,/^$/p' coverage.txt | sed 's/^ *//'
+              echo '```'
+              echo '<details><summary>Cobertura per classe</summary>'
+              echo
+              echo '```'
+              sed -n '/^EcoTrade/,$p' coverage.txt | grep -v '^$'
+              echo '```'
+              echo '</details>'
+            else
+              echo 'No s ha generat l informe de cobertura.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Informe de cobertura (artefacte)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: |
+            coverage.txt
+            coverage.xml
+          if-no-files-found: ignore
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root-nomes-per-al-ci
+          MARIADB_DATABASE: ecotrade_test
+          MARIADB_USER: ecotrade_test
+          MARIADB_PASSWORD: ecotrade_test_pw
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache de Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Instal·la les dependencies de PHP
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tests/e2e/requirements.txt
+
+      - name: Instal·la Playwright i Chromium
+        run: |
+          python -m pip install -r tests/e2e/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Proves E2E
+        run: composer test:e2e -- --junitxml=test-results/junit.xml --html=test-results/informe.html --self-contained-html
+
+      - name: Captures i informe (artefactes)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-captures-i-informe
+          path: |
+            docs/captures/
+            test-results/
+          if-no-files-found: ignore
