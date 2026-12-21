@@ -114,7 +114,7 @@ final class PrestecService
                 throw new HttpException(401, 'Cal iniciar sessió per fer aquesta acció.');
             }
             $recurs = $this->recursos->bloquejarPerId($idRecurs);
-            if ($recurs === null || $recurs->estat === 'baixa') {
+            if ($recurs === null || $recurs->estat === 'baixa' || !$recurs->propietariActiu) {
                 throw new HttpException(404, 'Recurs no trobat.');
             }
             if ($recurs->idPropietari === $sollicitant->id) {

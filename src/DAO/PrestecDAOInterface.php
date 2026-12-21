@@ -31,6 +31,9 @@ interface PrestecDAOInterface
     /** Nombre de prestecs actius d'una persona com a sol·licitant. */
     public function comptarActius(int $idSollicitant): int;
 
+    /** Nombre de prestecs actius dels recursos d'una persona (com a propietaria). */
+    public function comptarActiusDelPropietari(int $idPropietari): int;
+
     public function crear(int $idRecurs, int $idSollicitant, string $dataInici, string $dataRetornPrev): int;
 
     public function marcarRetornat(int $id, string $dataRetornReal): void;

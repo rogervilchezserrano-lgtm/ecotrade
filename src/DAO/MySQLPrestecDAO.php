@@ -106,6 +106,16 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return (int) $st->fetchColumn();
     }
 
+    public function comptarActiusDelPropietari(int $idPropietari): int
+    {
+        $st = $this->pdo()->prepare(
+            "SELECT COUNT(*) FROM prestecs p JOIN recursos r ON r.id_recurs = p.id_recurs
+             WHERE r.id_propietari = :id AND p.estat = 'actiu'"
+        );
+        $st->execute([':id' => $idPropietari]);
+        return (int) $st->fetchColumn();
+    }
+
     public function crear(int $idRecurs, int $idSollicitant, string $dataInici, string $dataRetornPrev): int
     {
         $st = $this->pdo()->prepare(

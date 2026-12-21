@@ -21,7 +21,8 @@ final class Recurs
         public readonly int $idPropietari,
         public readonly string $nomPropietari,
         public readonly string $estat,
-        public readonly string $dataPublicacio
+        public readonly string $dataPublicacio,
+        public readonly bool $propietariActiu = true
     ) {
     }
 
@@ -37,7 +38,8 @@ final class Recurs
             (int) $fila['id_propietari'],
             trim(((string) ($fila['nom_propietari'] ?? '')) . ' ' . ((string) ($fila['cognoms_propietari'] ?? ''))),
             (string) $fila['estat'],
-            (string) $fila['data_publicacio']
+            (string) $fila['data_publicacio'],
+            (bool) ($fila['actiu_propietari'] ?? true)
         );
     }
 

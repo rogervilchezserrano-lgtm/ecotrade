@@ -149,11 +149,18 @@ final class AuthService
         }
         $usuari = $this->dao->trobarPerId($id);
         if ($usuari === null || !$usuari->actiu) {
-            $this->session->remove(self::CLAU_USUARI);
+            // Compte desactivat (o inexistent) amb la sessio oberta: es destrueix al moment.
+            $this->session->destruir();
             return null;
         }
         $this->actual = $usuari;
         return $usuari;
+    }
+
+    /** Nou identificador de sessio (despres d'un canvi de credencials). */
+    public function renovarSessio(): void
+    {
+        $this->session->regenerar();
     }
 
     /** @throws HttpException 401 si no hi ha sessio */

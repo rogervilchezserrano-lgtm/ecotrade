@@ -12,7 +12,8 @@ final class Categoria
     public function __construct(
         public readonly int $id,
         public readonly string $nom,
-        public readonly ?string $descripcio
+        public readonly ?string $descripcio,
+        public readonly ?int $numRecursos = null
     ) {
     }
 
@@ -22,13 +23,18 @@ final class Categoria
         return new self(
             (int) $fila['id_categoria'],
             (string) $fila['nom'],
-            isset($fila['descripcio']) ? (string) $fila['descripcio'] : null
+            isset($fila['descripcio']) ? (string) $fila['descripcio'] : null,
+            isset($fila['num_recursos']) ? (int) $fila['num_recursos'] : null
         );
     }
 
     /** @return array<string, mixed> */
     public function aArray(): array
     {
-        return ['id' => $this->id, 'nom' => $this->nom, 'descripcio' => $this->descripcio];
+        $dades = ['id' => $this->id, 'nom' => $this->nom, 'descripcio' => $this->descripcio];
+        if ($this->numRecursos !== null) {
+            $dades['num_recursos'] = $this->numRecursos;
+        }
+        return $dades;
     }
 }

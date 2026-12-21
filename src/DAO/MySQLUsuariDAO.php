@@ -38,6 +38,63 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
         return $st->fetchColumn() !== false;
     }
 
+    public function actualitzarPerfil(int $id, string $nom, string $cognoms): void
+    {
+        $st = $this->pdo()->prepare('UPDATE usuaris SET nom = :nom, cognoms = :cognoms WHERE id_usuari = :id');
+        $st->execute([':nom' => $nom, ':cognoms' => $cognoms, ':id' => $id]);
+    }
+
+    public function actualitzarContrasenya(int $id, string $passwordHash): void
+    {
+        $st = $this->pdo()->prepare('UPDATE usuaris SET password_hash = :hash WHERE id_usuari = :id');
+        $st->execute([':hash' => $passwordHash, ':id' => $id]);
+    }
+
+    public function canviarActiu(int $id, bool $actiu): void
+    {
+        $st = $this->pdo()->prepare('UPDATE usuaris SET actiu = :actiu WHERE id_usuari = :id');
+        $st->bindValue(':actiu', $actiu ? 1 : 0, PDO::PARAM_INT);
+        $st->bindValue(':id', $id, PDO::PARAM_INT);
+        $st->execute();
+    }
+
+    public function llistarAmbRecomptes(?string $q): array
+    {
+        $where = '1 = 1';
+        $params = [];
+        if ($q !== null && $q !== '') {
+            $patro = '%' . addcslashes($q, '%_\\') . '%';
+            $where = '(u.nom LIKE :q_nom OR u.cognoms LIKE :q_cognoms OR u.email LIKE :q_email)';
+            $params = [':q_nom' => $patro, ':q_cognoms' => $patro, ':q_email' => $patro];
+        }
+        $st = $this->pdo()->prepare(
+            "SELECT u.id_usuari, u.nom, u.cognoms, u.email, u.rol, u.actiu, u.data_alta,
+                    (SELECT COUNT(*) FROM recursos r WHERE r.id_propietari = u.id_usuari AND r.estat <> 'baixa') AS num_recursos,
+                    (SELECT COUNT(*) FROM prestecs p WHERE p.id_sollicitant = u.id_usuari AND p.estat = 'actiu') AS prestecs_actius_sollicitant,
+                    (SELECT COUNT(*) FROM prestecs p JOIN recursos r2 ON r2.id_recurs = p.id_recurs
+                      WHERE r2.id_propietari = u.id_usuari AND p.estat = 'actiu') AS prestecs_actius_propietari
+             FROM usuaris u WHERE {$where} ORDER BY u.nom, u.cognoms, u.id_usuari"
+        );
+        $st->execute($params);
+        return $st->fetchAll();
+    }
+
+    public function enTransaccio(callable $tasca): mixed
+    {
+        $pdo = $this->pdo();
+        $pdo->beginTransaction();
+        try {
+            $resultat = $tasca();
+            $pdo->commit();
+            return $resultat;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
     public function trobarPerEmail(string $email): ?Usuari
     {
         $st = $this->pdo()->prepare(
