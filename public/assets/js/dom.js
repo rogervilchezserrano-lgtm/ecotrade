@@ -36,7 +36,17 @@ export function afegirDies(iso, dies) {
     return dataISO(new Date(a, m - 1, d + dies));
 }
 
-/** Bloc d'error accessible per a una vista que no s'ha pogut carregar. */
-export function blocError(missatge) {
-    return el('div', { class: 'alert alert-danger', role: 'alert', text: missatge });
+/**
+ * Bloc d'error accessible per a una vista que no s'ha pogut carregar.
+ * Admet un text o un error de l'API: si es de xarxa o del servidor (0, 5xx) afegeix "Torna-ho a provar".
+ */
+export function blocError(error, reintentar = null) {
+    const missatge = typeof error === 'string' ? error : error.message;
+    const boto = typeof error !== 'string' && error.reintentable
+        ? el('button', { type: 'button', class: 'btn btn-outline-danger btn-sm mt-2 d-block', text: 'Torna-ho a provar' })
+        : null;
+    if (boto) {
+        boto.addEventListener('click', () => (reintentar ? reintentar() : window.dispatchEvent(new CustomEvent('ecotrade:reintentar'))));
+    }
+    return el('div', { class: 'alert alert-danger', role: 'alert' }, el('div', { text: missatge }), boto);
 }

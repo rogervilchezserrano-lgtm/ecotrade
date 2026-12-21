@@ -51,8 +51,8 @@ CREATE TABLE IF NOT EXISTS prestecs (
     data_retorn_real DATE NULL,
     estat            ENUM('actiu','retornat') NOT NULL DEFAULT 'actiu',
     PRIMARY KEY (id_prestec),
-    KEY idx_prestecs_recurs (id_recurs),
-    KEY idx_prestecs_sollicitant (id_sollicitant),
+    KEY idx_prestecs_recurs_estat (id_recurs, estat),            -- teActiu / trobarActiuDelRecurs
+    KEY idx_prestecs_sollicitant_estat (id_sollicitant, estat),  -- comptarActius (regla 9) i llistat per sol·licitant
     KEY idx_prestecs_estat (estat),
     CONSTRAINT fk_prestecs_recurs      FOREIGN KEY (id_recurs)      REFERENCES recursos (id_recurs)  ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_prestecs_sollicitant FOREIGN KEY (id_sollicitant) REFERENCES usuaris (id_usuari)   ON DELETE RESTRICT ON UPDATE CASCADE,

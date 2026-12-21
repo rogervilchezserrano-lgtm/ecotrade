@@ -1,7 +1,7 @@
 import { get, post, put } from '../api.js';
 import { esAdmin, usuariActual } from '../auth.js';
 import { blocError, el } from '../dom.js';
-import { crearCamp, mentreEnvia, mostrarErrorsServidor, validarFormulari } from '../forms.js';
+import { crearCamp, mentreEnvia, mostrarErrorsServidor, validarFormulari, vigilarCanvis } from '../forms.js';
 import { navegar } from '../router.js';
 import { alertaError, alertaExit, crearSpinner } from '../ui.js';
 
@@ -14,7 +14,7 @@ export async function vistaRecursEditar(params, contenidor) {
     try {
         recurs = await get(`recursos/${encodeURIComponent(params.id)}`);
     } catch (e) {
-        espera.replaceChildren(el('h1', { class: 'h2', text: 'No es pot editar el recurs' }), blocError(e.message),
+        espera.replaceChildren(el('h1', { class: 'h2', text: 'No es pot editar el recurs' }), blocError(e),
             el('a', { class: 'btn btn-outline-primary', href: '#/meus-recursos', text: 'Els meus recursos' }));
         return;
     }
@@ -39,7 +39,7 @@ async function formulariRecurs(contenidor, recurs) {
     try {
         categories = await get('categories');
     } catch (e) {
-        contenidor.append(h1, blocError(e.message));
+        contenidor.append(h1, blocError(e));
         return;
     }
 
@@ -80,6 +80,7 @@ async function formulariRecurs(contenidor, recurs) {
 
     form.append(titol.grup, descripcio.grup, categoria.grup, estat.grup, el('div', { class: 'd-flex gap-2' }, boto, cancelar));
     contenidor.append(h1, form);
+    const vigilant = vigilarCanvis(form);
 
     form.addEventListener('submit', async (ev) => {
         ev.preventDefault();
@@ -93,6 +94,7 @@ async function formulariRecurs(contenidor, recurs) {
             };
             try {
                 const desat = edicio ? await put(`recursos/${recurs.id}`, cos) : await post('recursos', cos);
+                vigilant.netejar();
                 alertaExit(edicio ? 'Els canvis s\'han desat correctament.' : 'El recurs s\'ha publicat correctament.');
                 navegar(`/recurs/${desat.id}`);
             } catch (e) {

@@ -21,7 +21,7 @@ async function pintar(params, zona, enfocarTitol) {
     } catch (e) {
         zona.replaceChildren(
             el('h1', { class: 'h2', text: e.status === 404 ? 'Recurs no trobat' : 'No s\'ha pogut carregar el recurs' }),
-            blocError(e.message),
+            blocError(e),
             el('a', { class: 'btn btn-outline-primary', href: '#/cataleg', text: 'Torna al catàleg' }));
         return;
     }

@@ -7,6 +7,7 @@ use EcoTrade\Controllers\CategoriaController;
 use EcoTrade\Controllers\HealthController;
 use EcoTrade\Controllers\PrestecController;
 use EcoTrade\Controllers\RecursController;
+use EcoTrade\Controllers\UsuariController;
 use EcoTrade\Core\Csrf;
 use EcoTrade\Core\Router;
 use EcoTrade\Core\SessionInterface;
@@ -18,6 +19,7 @@ use EcoTrade\Services\AuthService;
 use EcoTrade\Services\CategoriaService;
 use EcoTrade\Services\PrestecService;
 use EcoTrade\Services\RecursService;
+use EcoTrade\Services\UsuariService;
 
 /**
  * Definicio de les rutes de l'API (ruta relativa a /api/) i cablejat manual de dependencies.
@@ -58,6 +60,13 @@ return static function (Router $router, SessionInterface $session, Csrf $csrf): 
     $router->get('prestecs', [$prestecCtrl, 'llistar']);
     $router->post('prestecs', [$prestecCtrl, 'crear']);
     $router->put('prestecs/{id}/retorn', [$prestecCtrl, 'retornar']);
+
+    $usuariCtrl = new UsuariController(new UsuariService($usuariDao, $recursDao, $prestecDao, $auth), $auth);
+    $router->get('usuaris', [$usuariCtrl, 'llistar']);
+    $router->put('usuaris/me', [$usuariCtrl, 'actualitzarPerfil']);
+    $router->put('usuaris/me/contrasenya', [$usuariCtrl, 'canviarContrasenya']);
+    $router->delete('usuaris/me', [$usuariCtrl, 'donarDeBaixa']);
+    $router->put('usuaris/{id}/estat', [$usuariCtrl, 'canviarEstat']);
 
     return $auth;
 };

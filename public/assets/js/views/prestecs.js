@@ -5,6 +5,7 @@ import { esAdmin, usuariActual } from '../auth.js';
 import { badgePrestec } from '../components/estat.js';
 import { confirmar } from '../components/modal-confirmacio.js';
 import { blocError, el, formatData } from '../dom.js';
+import { consultaActual } from '../router.js';
 import { alertaError, alertaExit, crearSpinner } from '../ui.js';
 
 const FILTRES = [
@@ -81,7 +82,7 @@ export async function vistaPrestecs(params, contenidor) {
             const prestecs = await get(`prestecs${consulta.size ? `?${consulta}` : ''}`);
             panell.replaceChildren(prestecs.length === 0 ? estatBuit(pestanya) : pintarLlista(prestecs, pestanya));
         } catch (e) {
-            panell.replaceChildren(blocError(e.message));
+            panell.replaceChildren(blocError(e));
         } finally {
             panell.removeAttribute('aria-busy');
         }
@@ -168,5 +169,7 @@ export async function vistaPrestecs(params, contenidor) {
         return el('div', {}, taula, targetes);
     }
 
-    triar(0, false);
+    // ?pestanya=tots obre directament "Tots els préstecs" (acces rapid des del panell admin)
+    const inicial = pestanyes.findIndex((p) => p.id === consultaActual().get('pestanya'));
+    triar(Math.max(0, inicial), false);
 }

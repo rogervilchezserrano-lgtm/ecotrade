@@ -1,5 +1,5 @@
 import { registre } from '../auth.js';
-import { crearCamp, mentreEnvia, mostrarErrorsServidor, validarFormulari } from '../forms.js';
+import { crearCamp, mentreEnvia, mostrarErrorsServidor, validarFormulari, vigilarCanvis } from '../forms.js';
 import { navegar } from '../router.js';
 import { alertaError, alertaExit } from '../ui.js';
 
@@ -40,6 +40,7 @@ export async function vistaRegistre(params, contenidor) {
 
     form.append(nom.grup, cognoms.grup, email.grup, pass.grup, conf.grup, boto, peu);
     contenidor.append(h1, form);
+    const vigilant = vigilarCanvis(form);
 
     const regles = (f) => (
         f.querySelector('#contrasenya').value !== f.querySelector('#contrasenya_confirmacio').value
@@ -59,6 +60,7 @@ export async function vistaRegistre(params, contenidor) {
                     contrasenya: pass.input.value,
                     contrasenya_confirmacio: conf.input.value,
                 });
+                vigilant.netejar();
                 alertaExit('Compte creat correctament. Ja pots iniciar la sessió.');
                 navegar('/login');
             } catch (e) {

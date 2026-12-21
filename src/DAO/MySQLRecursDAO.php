@@ -14,7 +14,7 @@ final class MySQLRecursDAO implements RecursDAOInterface
 {
     private const SELECT = 'SELECT r.id_recurs, r.titol, r.descripcio, r.estat, r.data_publicacio,
                                    r.id_categoria, c.nom AS nom_categoria,
-                                   r.id_propietari, u.nom AS nom_propietari, u.cognoms AS cognoms_propietari
+                                   r.id_propietari, u.nom AS nom_propietari, u.cognoms AS cognoms_propietari, u.actiu AS actiu_propietari
                             FROM recursos r
                             JOIN categories c ON c.id_categoria = r.id_categoria
                             JOIN usuaris u ON u.id_usuari = r.id_propietari';
@@ -46,7 +46,7 @@ final class MySQLRecursDAO implements RecursDAOInterface
     public function comptar(array $filtres): int
     {
         [$where, $params] = $this->condicions($filtres);
-        $st = $this->pdo()->prepare("SELECT COUNT(*) FROM recursos r WHERE {$where}");
+        $st = $this->pdo()->prepare("SELECT COUNT(*) FROM recursos r JOIN usuaris u ON u.id_usuari = r.id_propietari WHERE {$where}");
         foreach ($params as $nom => $valor) {
             $st->bindValue($nom, $valor, is_int($valor) ? PDO::PARAM_INT : PDO::PARAM_STR);
         }
@@ -62,7 +62,8 @@ final class MySQLRecursDAO implements RecursDAOInterface
      */
     private function condicions(array $filtres): array
     {
-        $where = ["r.estat <> 'baixa'"];
+        // Cataleg public: sense baixes ni recursos de persones amb el compte desactivat (en reactivar-lo tornen a sortir).
+        $where = ["r.estat <> 'baixa'", 'u.actiu = 1'];
         $params = [];
         if ($filtres['categoria'] !== null) {
             $where[] = 'r.id_categoria = :categoria';
@@ -171,6 +172,20 @@ final class MySQLRecursDAO implements RecursDAOInterface
     {
         $st = $this->pdo()->prepare('UPDATE recursos SET estat = :estat WHERE id_recurs = :id');
         $st->execute([':estat' => $estat, ':id' => $id]);
+    }
+
+    public function bloquejarDelPropietari(int $idPropietari): void
+    {
+        $st = $this->pdo()->prepare('SELECT id_recurs FROM recursos WHERE id_propietari = :id FOR UPDATE');
+        $st->execute([':id' => $idPropietari]);
+        $st->fetchAll();
+    }
+
+    public function donarDeBaixaDelPropietari(int $idPropietari): int
+    {
+        $st = $this->pdo()->prepare("UPDATE recursos SET estat = 'baixa' WHERE id_propietari = :id AND estat <> 'baixa'");
+        $st->execute([':id' => $idPropietari]);
+        return $st->rowCount();
     }
 
     public function enTransaccio(callable $tasca): mixed

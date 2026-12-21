@@ -22,7 +22,11 @@ final class MySQLCategoriaDAO implements CategoriaDAOInterface
 
     public function llistar(): array
     {
-        $files = $this->pdo()->query('SELECT id_categoria, nom, descripcio FROM categories ORDER BY nom')->fetchAll();
+        $files = $this->pdo()->query(
+            'SELECT c.id_categoria, c.nom, c.descripcio, COUNT(r.id_recurs) AS num_recursos
+             FROM categories c LEFT JOIN recursos r ON r.id_categoria = c.id_categoria
+             GROUP BY c.id_categoria, c.nom, c.descripcio ORDER BY c.nom'
+        )->fetchAll();
         return array_map(static fn (array $f): Categoria => Categoria::desDeFila($f), $files);
     }
 

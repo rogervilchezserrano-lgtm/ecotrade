@@ -44,6 +44,12 @@ interface RecursDAOInterface
     /** Canvia nomes l'estat (p. ex. disponible <-> prestat en crear o retornar un prestec). */
     public function canviarEstat(int $id, string $estat): void;
 
+    /** Bloqueja (FOR UPDATE) tots els recursos d'una persona. Nomes dins enTransaccio(). */
+    public function bloquejarDelPropietari(int $idPropietari): void;
+
+    /** Posa a 'baixa' tots els recursos d'una persona (baixa voluntaria). Retorna quants n'ha canviat. */
+    public function donarDeBaixaDelPropietari(int $idPropietari): int;
+
     /**
      * Executa $tasca dins una transaccio (commit si acaba, rollback si llanca).
      *

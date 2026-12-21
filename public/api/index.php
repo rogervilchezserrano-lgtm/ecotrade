@@ -32,5 +32,15 @@ $router = new Router();
 (require $arrel . '/src/routes.php')($router, $session, $csrf);
 
 $request = Request::fromGlobals();
-$csrf->verificar($request); // tota peticio que no sigui GET necessita X-CSRF-Token
+// Tota peticio que no sigui GET necessita X-CSRF-Token. Si ha fallat i no hi ha persona a la sessio
+// (cookie esborrada o caducada), es respon 401 perque el client ho tracti com a sessio caducada.
+try {
+    $csrf->verificar($request);
+} catch (\EcoTrade\Core\HttpException $e) {
+    $anonima = !in_array($request->path(), ['auth/login', 'auth/register'], true);
+    if ($e->getStatus() === 403 && $anonima && $session->get('usuari_id') === null) {
+        throw new \EcoTrade\Core\HttpException(401, 'La teva sessió ha caducat. Torna a iniciar sessió.');
+    }
+    throw $e;
+}
 $router->dispatch($request)->send();

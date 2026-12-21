@@ -1,6 +1,12 @@
 -- EcoTrade - Dades de prova (NOMES per a desenvolupament)
 -- Contrasenyes de prova:  admin -> Admin-2026   |   resta de persones usuaries -> Usuari-2026
 -- A produccio el compte admin tindra una contrasenya diferent.
+--
+-- Escenaris de la Fase I (persona: Laura Vila, estudiant en un pis compartit; laura@ecotrade.cat):
+--   1. Laura demana el "Trepant percutor Bosch" (Eines) de Marc: el recurs 17 esta disponible.
+--   2. Laura publica el seu "Trípode fotogràfic": Laura (id 3) encara no el te publicat.
+-- Laura te 1 prestec actiu (la camera d'Aina), aixi que pot demanar el trepant (maxim 3 actius).
+-- Jordi (id 6) es un compte desactivat per provar el login (403) i la reactivacio des d'admin.
 -- Les dates dels prestecs son relatives a CURDATE() perque sempre hi hagi exemples actius i retardats.
 
 SET NAMES utf8mb4;
@@ -8,9 +14,10 @@ SET NAMES utf8mb4;
 INSERT INTO usuaris (id_usuari, nom, cognoms, email, password_hash, rol, actiu) VALUES
 (1, 'Núria', 'Ferrer Costa',  'admin@ecotrade.cat', '$2y$10$CHTolXZuKBOjy2tN68qPi.K2hIGR17ErkCthV1Pm3hLj9Qif/FYJW', 'admin',  1),
 (2, 'Marc',  'Soler Vidal',   'marc@ecotrade.cat',  '$2y$10$AOTvIIKxUz5VhsWQBCV1FeXwhAjIKYaQzQ4KblMZsmuyboAaSt92S', 'usuari', 1),
-(3, 'Laia',  'Puig Serra',    'laia@ecotrade.cat',  '$2y$10$AOTvIIKxUz5VhsWQBCV1FeXwhAjIKYaQzQ4KblMZsmuyboAaSt92S', 'usuari', 1),
+(3, 'Laura', 'Vila Puig',     'laura@ecotrade.cat',  '$2y$10$AOTvIIKxUz5VhsWQBCV1FeXwhAjIKYaQzQ4KblMZsmuyboAaSt92S', 'usuari', 1),
 (4, 'Pau',   'Vidal Romeu',   'pau@ecotrade.cat',   '$2y$10$AOTvIIKxUz5VhsWQBCV1FeXwhAjIKYaQzQ4KblMZsmuyboAaSt92S', 'usuari', 1),
-(5, 'Aina',  'Roca Martí',    'aina@ecotrade.cat',  '$2y$10$AOTvIIKxUz5VhsWQBCV1FeXwhAjIKYaQzQ4KblMZsmuyboAaSt92S', 'usuari', 1);
+(5, 'Aina',  'Roca Martí',    'aina@ecotrade.cat',  '$2y$10$AOTvIIKxUz5VhsWQBCV1FeXwhAjIKYaQzQ4KblMZsmuyboAaSt92S', 'usuari', 1),
+(6, 'Jordi', 'Pons Gil',      'jordi@ecotrade.cat', '$2y$10$AOTvIIKxUz5VhsWQBCV1FeXwhAjIKYaQzQ4KblMZsmuyboAaSt92S', 'usuari', 0);  -- compte desactivat (demo)
 
 INSERT INTO categories (id_categoria, nom, descripcio) VALUES
 (1, 'Eines',          'Eines de bricolatge i reparació'),
@@ -36,7 +43,8 @@ INSERT INTO recursos (id_recurs, titol, descripcio, id_categoria, id_propietari,
 (13, 'Mànega i aspersor',               'Mànega de 25 m amb connectors i un aspersor giratori.',                                5, 2, 'disponible'),
 (14, 'Olla a pressió de 6 L',           'Olla a pressió d''acer inoxidable, apta per a vitroceràmica i inducció.',              6, 3, 'disponible'),
 (15, 'Batedora de mà',                  'Batedora de 600 W amb vas mesurador i accessori per muntar nata.',                     6, 5, 'disponible'),
-(16, 'Projector antic',                 'Projector de diapositives retirat del catàleg (conservem l''historial).',              3, 4, 'baixa');
+(16, 'Projector antic',                 'Projector de diapositives retirat del catàleg (conservem l''historial).',              3, 4, 'baixa'),
+(17, 'Trepant percutor Bosch',         'Trepant percutor Bosch de 750 W amb maletí i joc de broques per a paret i fusta. Escenari 1 de la Fase I.', 1, 2, 'disponible');
 
 INSERT INTO prestecs (id_prestec, id_recurs, id_sollicitant, data_inici, data_retorn_prev, data_retorn_real, estat) VALUES
 -- Actius

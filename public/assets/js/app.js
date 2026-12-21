@@ -1,7 +1,9 @@
-import { iniciarSessio } from './auth.js';
+import { alSessioCaducada } from './api.js';
+import { carregarCsrf, iniciarSessio, setUsuari, usuariActual } from './auth.js';
 import { iniciarNavbar } from './navbar.js';
-import { afegirRuta, definirNoTrobada, iniciarRouter } from './router.js';
+import { afegirRuta, definirNoTrobada, iniciarRouter, navegar, recordarRetorn, rutaCompleta } from './router.js';
 import { mostrarAlerta } from './ui.js';
+import { vistaAdmin } from './views/admin.js';
 import { vistaCataleg } from './views/cataleg.js';
 import { vistaBenvinguda } from './views/benvinguda.js';
 import { vistaLogin } from './views/login.js';
@@ -23,7 +25,19 @@ afegirRuta('/recursos/nou', vistaRecursNou, { sessio: true });
 afegirRuta('/recursos/:id/editar', vistaRecursEditar, { sessio: true });
 afegirRuta('/prestecs', vistaPrestecs, { sessio: true });
 afegirRuta('/perfil', vistaPerfil, { sessio: true });
+afegirRuta('/admin', vistaAdmin, { admin: true });
 definirNoTrobada(vistaNoTrobada);
+
+// Un 401 en qualsevol peticio (sessio caducada o compte desactivat): a #/login amb avis i, despres del login,
+// es torna a la ruta on era la persona.
+alSessioCaducada(async () => {
+    if (usuariActual() === null) { return; } // ja s'ha gestionat (hi pot haver diverses peticions alhora)
+    recordarRetorn(rutaCompleta());
+    setUsuari(null);
+    mostrarAlerta('warning', 'La teva sessió ha caducat. Torna a iniciar sessió per continuar.', 12000);
+    navegar('/login');
+    try { await carregarCsrf(); } catch { /* es tornara a demanar en iniciar sessio */ }
+});
 
 try {
     await iniciarSessio(); // token CSRF + persona de la sessio
@@ -32,3 +46,12 @@ try {
 }
 iniciarNavbar();
 iniciarRouter();
+
+// "Salta al contingut": amb un router per hash, l'ancora #contingut es llegiria com una ruta (404).
+// Es captura el clic i es mou el focus directament al <main>.
+document.querySelector('.skip-link').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const main = document.getElementById('contingut');
+    main.focus();
+    main.scrollIntoView();
+});

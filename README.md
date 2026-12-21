@@ -34,7 +34,39 @@ Les contrasenyes del `seed.sql` són **només per a desenvolupament local** i s�
 | Compte | Correu | Contrasenya |
 |---|---|---|
 | Administració | admin@ecotrade.cat | Admin-2026 |
-| Persones usuàries | marc@, laia@, pau@, aina@ `ecotrade.cat` | Usuari-2026 |
+| Persones usuàries | marc@, laura@, pau@, aina@ `ecotrade.cat` | Usuari-2026 |
+| Compte desactivat (demo) | jordi@ecotrade.cat | Usuari-2026 (el login dona 403) |
+
+### Escenaris de la Fase I per a la demo
+
+La persona de la Fase I és **Laura Vila** (estudiant, pis compartit): `laura@ecotrade.cat`.
+
+1. **Escenari 1, demanar un recurs.** Laura inicia sessió, cerca el *Trepant percutor Bosch* (categoria Eines, de Marc, disponible) i el demana amb una data d'inici i una de retorn (màxim 30 dies).
+2. **Escenari 2, publicar un recurs.** Laura va a *Els meus recursos*, crea el *Trípode fotogràfic* (Electrònica) i el veu al catàleg. El seed no el conté perquè es pugui crear en directe.
+
+Per tornar a l'estat inicial de la demo cal reimportar `database/seed.sql` (el seed no esborra dades: buida abans les quatre taules).
+
+## Baixa voluntària i desactivació per admin
+
+| | Baixa voluntària (`DELETE api/usuaris/me`) | Desactivació per admin (`PUT api/usuaris/{id}/estat`) |
+|---|---|---|
+| Compte | `actiu = 0` | `actiu = 0` (reversible) |
+| Recursos | tots a `baixa` | **no canvien d'estat**: s'amaguen del catàleg, del detall i dels préstecs mentre la persona propietària estigui inactiva |
+| Préstecs actius (com a propietari/ària o sol·licitant) | 409 | 409 |
+| Reactivar | no hi ha camí d'usuari (un admin pot reactivar el compte, però els recursos continuen de baixa) | tot torna a aparèixer tal com estava |
+
+Una persona desactivada perd l'accés al moment: a cada petició es comprova que el compte continuï actiu i, si no, es destrueix la sessió i es respon 401.
+
+## API de la Fase 4 (perfil i administració)
+
+| Mètode i ruta | Qui | Descripció |
+|---|---|---|
+| `PUT api/usuaris/me` | sessió | Edita `nom` i `cognoms` |
+| `PUT api/usuaris/me/contrasenya` | sessió | `contrasenya_actual`, `contrasenya_nova` (≥ 8), `contrasenya_confirmacio`. Actual incorrecta: 422. Regenera l'id de sessió |
+| `DELETE api/usuaris/me` | sessió | Baixa voluntària. Cos: `contrasenya`. 409 amb préstecs actius |
+| `GET api/usuaris?q=` | admin | Llistat amb correu, rol, `actiu`, data d'alta, `num_recursos` i `prestecs_actius` |
+| `PUT api/usuaris/{id}/estat` | admin | Cos: `{ "actiu": true|false }`. Mai sobre el compte propi; 409 amb préstecs actius |
+| `GET api/categories` | sessió | Ara inclou `num_recursos` (tots els estats, també baixa, igual que la FK RESTRICT) |
 
 ## Estructura a InfinityFree
 
@@ -54,3 +86,9 @@ htdocs/
 ## PUT i DELETE a InfinityFree
 
 El hosting només admet GET i POST. L'API té semàntica REST, però el client envia PUT i DELETE com a `POST` amb la capçalera `X-HTTP-Method-Override: PUT|DELETE`. `Request` la llegeix (només sobre POST) i el router usa el mètode real.
+
+## Accessibilitat i qualitat (Fase 4)
+
+L'informe amb les puntuacions de Lighthouse (accessibilitat, bones pràctiques i rendiment de cada vista), els contrastos calculats amb els colors reals i la revisió manual és a [`docs/accessibilitat.md`](docs/accessibilitat.md).
+
+Errors globals al client: un 401 en qualsevol petició (sessió caducada o compte desactivat) porta a `#/login` amb l'avís «La teva sessió ha caducat» i, després d'iniciar sessió, es torna a la ruta original; un error de xarxa o un 503 mostren un missatge amb el botó «Torna-ho a provar»; les rutes inexistents mostren la vista 404. Els formularis avisen en sortir amb canvis sense desar.

@@ -106,6 +106,10 @@ final class RecursService
         if ($recurs === null || ($recurs->estat === 'baixa' && !$this->potVeureBaixa($recurs, $usuari))) {
             throw new HttpException(404, self::MSG_NO_TROBAT);
         }
+        // Compte desactivat per admin: el recurs queda amagat (nomes admin el veu) fins que es reactivi.
+        if (!$recurs->propietariActiu && !$usuari->esAdmin()) {
+            throw new HttpException(404, self::MSG_NO_TROBAT);
+        }
         return $recurs;
     }
 
@@ -119,7 +123,7 @@ final class RecursService
     {
         $recurs = $this->obtenir($id, $usuari);
         $dades = $recurs->aArray();
-        $dades['pot_sollicitar'] = $recurs->estat === 'disponible' && $recurs->idPropietari !== $usuari->id;
+        $dades['pot_sollicitar'] = $recurs->estat === 'disponible' && $recurs->propietariActiu && $recurs->idPropietari !== $usuari->id;
         $dades['prestec_actual'] = null;
 
         if ($recurs->estat === 'prestat') {
