@@ -46,3 +46,12 @@ try {
 }
 iniciarNavbar();
 iniciarRouter();
+
+// "Salta al contingut": amb un router per hash, l'ancora #contingut es llegiria com una ruta (404).
+// Es captura el clic i es mou el focus directament al <main>.
+document.querySelector('.skip-link').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const main = document.getElementById('contingut');
+    main.focus();
+    main.scrollIntoView();
+});
