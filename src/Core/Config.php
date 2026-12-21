@@ -31,14 +31,44 @@ final class Config
     {
         if (self::$dades === null) {
             $fitxer = self::$arrel . '/config/config.php';
-            if (!is_file($fitxer)) {
+            $dades = [];
+            if (is_file($fitxer)) {
+                $carregat = require $fitxer;
+                $dades = is_array($carregat) ? Fila::claus($carregat) : [];
+            }
+            $dades = self::ambEntorn($dades);
+            if ($dades === []) {
                 throw new HttpException(503, 'El servei no està disponible ara mateix. Torna-ho a provar més tard.');
             }
-            /** @var array<string, mixed> $dades */
-            $dades = require $fitxer;
             self::$dades = $dades;
         }
         return self::$dades;
+    }
+
+    /**
+     * Les variables d'entorn ECOTRADE_DB_HOST/PORT/NAME/USER/PASS (si existeixen) sobreescriuen la
+     * secció "db" de config.php. Serveixen per als tests i el CI, que no han de tocar config.php.
+     *
+     * @param array<string, mixed> $dades
+     * @return array<string, mixed>
+     */
+    private static function ambEntorn(array $dades): array
+    {
+        $claus = ['host' => 'ECOTRADE_DB_HOST', 'port' => 'ECOTRADE_DB_PORT', 'name' => 'ECOTRADE_DB_NAME', 'user' => 'ECOTRADE_DB_USER', 'pass' => 'ECOTRADE_DB_PASS'];
+        $db = is_array($dades['db'] ?? null) ? $dades['db'] : [];
+        $canviat = false;
+        foreach ($claus as $camp => $variable) {
+            $valor = getenv($variable);
+            if ($valor !== false && $valor !== '') {
+                $db[$camp] = $camp === 'port' ? (int) $valor : $valor;
+                $canviat = true;
+            }
+        }
+        if ($canviat) {
+            $dades['db'] = $db;
+            $dades['app'] = is_array($dades['app'] ?? null) ? $dades['app'] : ['env' => 'local'];
+        }
+        return $dades;
     }
 
     public static function get(string $clau, mixed $defecte = null): mixed

@@ -62,7 +62,7 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
             . " ORDER BY (p.estat = 'actiu') DESC, p.data_retorn_prev ASC, p.id_prestec DESC"
         );
         $st->execute($params);
-        return array_map(static fn (array $f): Prestec => Prestec::desDeFila($f), $st->fetchAll());
+        return array_map(static fn (array $f): Prestec => Prestec::desDeFila($f), Resultat::files($st));
     }
 
     public function trobarPerId(int $id, string $avui): ?Prestec
@@ -87,7 +87,7 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         }
         $st = $this->pdo()->prepare(self::SELECT . ' WHERE p.id_prestec = :id');
         $st->execute([':id' => $id, ':avui_calc' => $avui]);
-        $fila = $st->fetch();
+        $fila = Resultat::fila($st);
         return is_array($fila) ? Prestec::desDeFila($fila) : null;
     }
 
@@ -95,7 +95,7 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
     {
         $st = $this->pdo()->prepare(self::SELECT . " WHERE p.id_recurs = :recurs AND p.estat = 'actiu' LIMIT 1");
         $st->execute([':recurs' => $idRecurs, ':avui_calc' => $avui]);
-        $fila = $st->fetch();
+        $fila = Resultat::fila($st);
         return is_array($fila) ? Prestec::desDeFila($fila) : null;
     }
 
@@ -103,7 +103,7 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
     {
         $st = $this->pdo()->prepare("SELECT COUNT(*) FROM prestecs WHERE id_sollicitant = :id AND estat = 'actiu'");
         $st->execute([':id' => $idSollicitant]);
-        return (int) $st->fetchColumn();
+        return Resultat::enter($st);
     }
 
     public function comptarActiusDelPropietari(int $idPropietari): int
@@ -113,7 +113,7 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
              WHERE r.id_propietari = :id AND p.estat = 'actiu'"
         );
         $st->execute([':id' => $idPropietari]);
-        return (int) $st->fetchColumn();
+        return Resultat::enter($st);
     }
 
     public function crear(int $idRecurs, int $idSollicitant, string $dataInici, string $dataRetornPrev): int
@@ -143,14 +143,14 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
     {
         $st = $this->pdo()->prepare('SELECT EXISTS(SELECT 1 FROM prestecs WHERE id_recurs = :id)');
         $st->execute([':id' => $idRecurs]);
-        return (int) $st->fetchColumn() === 1;
+        return Resultat::enter($st) === 1;
     }
 
     public function teActiu(int $idRecurs): bool
     {
         $st = $this->pdo()->prepare("SELECT EXISTS(SELECT 1 FROM prestecs WHERE id_recurs = :id AND estat = 'actiu')");
         $st->execute([':id' => $idRecurs]);
-        return (int) $st->fetchColumn() === 1;
+        return Resultat::enter($st) === 1;
     }
 
     public function enTransaccio(callable $tasca): mixed

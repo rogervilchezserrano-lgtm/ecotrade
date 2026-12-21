@@ -27,7 +27,7 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
              FROM usuaris WHERE id_usuari = :id'
         );
         $st->execute([':id' => $id]);
-        $fila = $st->fetch();
+        $fila = Resultat::fila($st);
         return is_array($fila) ? Usuari::desDeFila($fila) : null;
     }
 
@@ -76,7 +76,7 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
              FROM usuaris u WHERE {$where} ORDER BY u.nom, u.cognoms, u.id_usuari"
         );
         $st->execute($params);
-        return $st->fetchAll();
+        return Resultat::files($st);
     }
 
     public function enTransaccio(callable $tasca): mixed
@@ -102,7 +102,7 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
              FROM usuaris WHERE email = :email'
         );
         $st->execute([':email' => $email]);
-        $fila = $st->fetch();
+        $fila = Resultat::fila($st);
         return is_array($fila) ? Usuari::desDeFila($fila) : null;
     }
 

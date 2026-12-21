@@ -1,5 +1,7 @@
 # EcoTrade
 
+[![CI](https://github.com/rogervilchezserrano-lgtm/ecotrade/actions/workflows/ci.yml/badge.svg)](https://github.com/rogervilchezserrano-lgtm/ecotrade/actions/workflows/ci.yml)
+
 Plataforma web gratuïta per prestar i intercanviar recursos (eines, material esportiu, electrònica, llibres...) dins d'una comunitat. Projecte 2, Fase II de l'assignatura 104740 (UAB). Autors: Víctor Peralta i Roger Vilchez.
 
 > README provisional (Fase 0). El README complet (arquitectura, API, Gantt, canvis respecte a la Fase I...) es completa a la fase 7.
@@ -92,3 +94,62 @@ El hosting només admet GET i POST. L'API té semàntica REST, però el client e
 L'informe amb les puntuacions de Lighthouse (accessibilitat, bones pràctiques i rendiment de cada vista), els contrastos calculats amb els colors reals i la revisió manual és a [`docs/accessibilitat.md`](docs/accessibilitat.md).
 
 Errors globals al client: un 401 en qualsevol petició (sessió caducada o compte desactivat) porta a `#/login` amb l'avís «La teva sessió ha caducat» i, després d'iniciar sessió, es torna a la ruta original; un error de xarxa o un 503 mostren un missatge amb el botó «Torna-ho a provar»; les rutes inexistents mostren la vista 404. Els formularis avisen en sortir amb canvis sense desar.
+
+## Tests, anàlisi estàtica i CI (Fase 5)
+
+### Scripts de Composer
+
+| Ordre | Què fa |
+|---|---|
+| `composer test` | PHPUnit complet: unitaris + integració |
+| `composer test:unit` | Només `tests/Unit` (Services, Core i controllers amb DAO falsos en memòria; no necessita BBDD) |
+| `composer test:integration` | Només `tests/Integration` (DAO MySQL i Services sobre la BBDD de proves) |
+| `composer test:e2e` | Proves de punta a punta amb Playwright (`tests/e2e`) |
+| `composer stan` | PHPStan, nivell 9, sense baseline |
+| `composer lint` | `php -l` a tots els fitxers PHP |
+| `composer check` | `lint` + `stan` + `test` + `test:e2e` |
+
+### BBDD de proves
+
+Els tests d'integració i els E2E fan servir una BBDD pròpia, `ecotrade_test`, que mai és la de desenvolupament. Es **recrea sola** (DROP + CREATE + `schema.sql` + `seed.sql`) abans de la suite; cada test d'integració s'executa dins d'una transacció (amb `SAVEPOINT` per a les transaccions dels DAO) que es desfà al final, i cada test E2E torna a partir del seed. Per seguretat, el nom de la BBDD ha d'acabar en `_test`.
+
+1. Crea la BBDD i l'usuari de proves (un cop, com a `root`; l'usuari només té permisos sobre `ecotrade_test`):
+   ```
+   mysql -u root -p < database/test-user.sql
+   ```
+2. La configuració va per variables d'entorn (no es toca `config/config.php`). Si no les defineixes, es fan servir els valors per defecte de `tests/bootstrap.php`:
+
+   | Variable | Per defecte |
+   |---|---|
+   | `ECOTRADE_DB_HOST` | `127.0.0.1` |
+   | `ECOTRADE_DB_PORT` | `3306` |
+   | `ECOTRADE_DB_NAME` | `ecotrade_test` |
+   | `ECOTRADE_DB_USER` | `ecotrade_test` |
+   | `ECOTRADE_DB_PASS` | `ecotrade_test_pw` (només per a la BBDD de proves) |
+
+   `Core\Config` aplica aquestes variables per sobre de `config.php` (i funciona sense aquest fitxer), cosa que fa servir també el CI.
+
+### Proves E2E
+
+Python 3.11+ i Playwright (Chromium). Un cop:
+
+```
+python -m venv .venv-e2e
+.venv-e2e/Scripts/python -m pip install -r tests/e2e/requirements.txt    # Linux/Mac: .venv-e2e/bin/python
+.venv-e2e/Scripts/python -m playwright install chromium
+```
+
+`composer test:e2e` arrenca `php -S` amb `dev-router.php` sobre `ecotrade_test`, executa els escenaris (login correcte i incorrecte, escenari 1 i 2 de la Fase I, eliminar amb modal, ruta protegida, vista a 375 px sense scroll horitzontal) i deixa les captures dels passos clau a [`docs/captures/`](docs/captures/). Les captures porten la data del dia en què s'han generat.
+
+### Cobertura
+
+Amb l'extensió `pcov` (o Xdebug) carregada: `vendor/bin/phpunit --coverage-text`. El CI la calcula amb pcov i la mostra al resum del job.
+
+### Integració contínua
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) s'executa a cada `push` i `pull request`, amb PHP 8.2 i un servei MariaDB:
+
+- **PHP**: `composer lint`, PHPStan (nivell 9), PHPUnit (unit + integració) amb cobertura (resum al job i informe com a artefacte).
+- **E2E**: Playwright amb Chromium; les captures i l'informe HTML/JUnit es pugen com a artefactes.
+
+La versió de PHP del CI (8.2) és la de `composer.json`; es confirmarà amb la de InfinityFree a la Fase 6. La branca `main` està protegida: només s'hi arriba amb un pull request amb el CI en verd.

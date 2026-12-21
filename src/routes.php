@@ -56,7 +56,7 @@ return static function (Router $router, SessionInterface $session, Csrf $csrf): 
     $router->put('recursos/{id}', [$recursCtrl, 'actualitzar']);
     $router->delete('recursos/{id}', [$recursCtrl, 'eliminar']);
 
-    $prestecCtrl = new PrestecController(new PrestecService($prestecDao, $recursDao, $usuariDao, $auth), $auth);
+    $prestecCtrl = new PrestecController(new PrestecService($prestecDao, $recursDao, $usuariDao), $auth);
     $router->get('prestecs', [$prestecCtrl, 'llistar']);
     $router->post('prestecs', [$prestecCtrl, 'crear']);
     $router->put('prestecs/{id}/retorn', [$prestecCtrl, 'retornar']);

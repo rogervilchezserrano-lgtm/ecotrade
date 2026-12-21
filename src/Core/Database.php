@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EcoTrade\Core;
 
+use EcoTrade\DAO\Resultat;
 use PDO;
 use PDOException;
 
@@ -21,19 +22,20 @@ final class Database
     public static function connexio(): PDO
     {
         if (self::$connexio === null) {
-            $db = Config::get('db');
-            if (!is_array($db)) {
+            $brut = Config::get('db');
+            $db = is_array($brut) ? Fila::claus($brut) : null;
+            if ($db === null) {
                 throw new HttpException(503, 'El servei no està disponible ara mateix. Torna-ho a provar més tard.');
             }
             $dsn = sprintf(
                 'mysql:host=%s;port=%d;dbname=%s;charset=%s',
-                $db['host'],
-                (int) ($db['port'] ?? 3306),
-                $db['name'],
-                $db['charset'] ?? 'utf8mb4'
+                Fila::text($db, 'host'),
+                Fila::enter($db, 'port', 3306),
+                Fila::text($db, 'name'),
+                Fila::text($db, 'charset', 'utf8mb4')
             );
             try {
-                self::$connexio = new PDO($dsn, (string) $db['user'], (string) $db['pass'], [
+                self::$connexio = new PDO($dsn, Fila::text($db, 'user'), Fila::text($db, 'pass'), [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES => false,
@@ -58,7 +60,8 @@ final class Database
     /** Comprova que la BBDD respon. */
     public static function ping(): bool
     {
-        $r = self::connexio()->query('SELECT 1')->fetchColumn();
-        return (int) $r === 1;
+        $st = self::connexio()->prepare('SELECT 1');
+        $st->execute();
+        return Resultat::enter($st) === 1;
     }
 }

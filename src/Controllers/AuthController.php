@@ -49,7 +49,11 @@ final class AuthController
         return Response::ok(null);
     }
 
-    /** Retorna la persona de la sessio o null si no n'hi ha (200 en tots dos casos). @param array<int, string> $params */
+    /**
+     * Retorna la persona de la sessio o null si no n'hi ha (200 en tots dos casos).
+     *
+     * @param array<int, string> $params
+     */
     public function me(Request $request, array $params = []): Response
     {
         $usuari = $this->auth->usuariActual();

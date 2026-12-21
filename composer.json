@@ -21,9 +21,22 @@
         }
     },
     "scripts": {
-        "serve": "php -S localhost:8000 dev-router.php"
+        "serve": "php -S localhost:8000 dev-router.php",
+        "lint": "php tests/lint.php",
+        "stan": "phpstan analyse --memory-limit=1G",
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite unit",
+        "test:integration": "phpunit --testsuite integration",
+        "test:e2e": "php tests/e2e/executar.php",
+        "check": [
+            "@lint",
+            "@stan",
+            "@test",
+            "@test:e2e"
+        ]
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "process-timeout": 0
     }
 }

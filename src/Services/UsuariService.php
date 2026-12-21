@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EcoTrade\Services;
 
+use EcoTrade\Core\Fila;
 use EcoTrade\Core\HttpException;
 use EcoTrade\Core\Sanitizer;
 use EcoTrade\Core\Validator;
@@ -100,27 +101,26 @@ final class UsuariService
     }
 
     /**
-     * Llistat per a admin (amb email). @return list<array<string, mixed>>
+     * Llistat per a admin (amb email).
      *
      * @param array<string, mixed> $consulta q
+     * @return list<array<string, int|string|bool>>
      */
     public function llistar(array $consulta): array
     {
         $q = isset($consulta['q']) ? mb_substr(Sanitizer::text($consulta['q']), 0, 100) : '';
         $files = $this->usuaris->llistarAmbRecomptes($q === '' ? null : $q);
         return array_map(static function (array $f): array {
-            $sollicitant = (int) $f['prestecs_actius_sollicitant'];
-            $propietari = (int) $f['prestecs_actius_propietari'];
             return [
-                'id' => (int) $f['id_usuari'],
-                'nom' => (string) $f['nom'],
-                'cognoms' => (string) $f['cognoms'],
-                'email' => (string) $f['email'],
-                'rol' => (string) $f['rol'],
-                'actiu' => (bool) $f['actiu'],
-                'data_alta' => (string) $f['data_alta'],
-                'num_recursos' => (int) $f['num_recursos'],
-                'prestecs_actius' => $sollicitant + $propietari,
+                'id' => Fila::enter($f, 'id_usuari'),
+                'nom' => Fila::text($f, 'nom'),
+                'cognoms' => Fila::text($f, 'cognoms'),
+                'email' => Fila::text($f, 'email'),
+                'rol' => Fila::text($f, 'rol'),
+                'actiu' => Fila::bool($f, 'actiu'),
+                'data_alta' => Fila::text($f, 'data_alta'),
+                'num_recursos' => Fila::enter($f, 'num_recursos'),
+                'prestecs_actius' => Fila::enter($f, 'prestecs_actius_sollicitant') + Fila::enter($f, 'prestecs_actius_propietari'),
             ];
         }, $files);
     }

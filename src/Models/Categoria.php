@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace EcoTrade\Models;
 
+use EcoTrade\Core\Fila;
+
 /**
  * Entitat categoria de recursos.
  */
@@ -21,10 +23,10 @@ final class Categoria
     public static function desDeFila(array $fila): self
     {
         return new self(
-            (int) $fila['id_categoria'],
-            (string) $fila['nom'],
-            isset($fila['descripcio']) ? (string) $fila['descripcio'] : null,
-            isset($fila['num_recursos']) ? (int) $fila['num_recursos'] : null
+            Fila::enter($fila, 'id_categoria'),
+            Fila::text($fila, 'nom'),
+            Fila::textONull($fila, 'descripcio'),
+            isset($fila['num_recursos']) ? Fila::enter($fila, 'num_recursos') : null
         );
     }
 

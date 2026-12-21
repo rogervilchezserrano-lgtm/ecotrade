@@ -22,19 +22,20 @@ final class MySQLCategoriaDAO implements CategoriaDAOInterface
 
     public function llistar(): array
     {
-        $files = $this->pdo()->query(
+        $st = $this->pdo()->prepare(
             'SELECT c.id_categoria, c.nom, c.descripcio, COUNT(r.id_recurs) AS num_recursos
              FROM categories c LEFT JOIN recursos r ON r.id_categoria = c.id_categoria
              GROUP BY c.id_categoria, c.nom, c.descripcio ORDER BY c.nom'
-        )->fetchAll();
-        return array_map(static fn (array $f): Categoria => Categoria::desDeFila($f), $files);
+        );
+        $st->execute();
+        return array_map(static fn (array $f): Categoria => Categoria::desDeFila($f), Resultat::files($st));
     }
 
     public function trobarPerId(int $id): ?Categoria
     {
         $st = $this->pdo()->prepare('SELECT id_categoria, nom, descripcio FROM categories WHERE id_categoria = :id');
         $st->execute([':id' => $id]);
-        $fila = $st->fetch();
+        $fila = Resultat::fila($st);
         return is_array($fila) ? Categoria::desDeFila($fila) : null;
     }
 
@@ -73,7 +74,7 @@ final class MySQLCategoriaDAO implements CategoriaDAOInterface
     {
         $st = $this->pdo()->prepare('SELECT COUNT(*) FROM recursos WHERE id_categoria = :id');
         $st->execute([':id' => $id]);
-        return (int) $st->fetchColumn();
+        return Resultat::enter($st);
     }
 
     private function traduir(PDOException $e): \Throwable

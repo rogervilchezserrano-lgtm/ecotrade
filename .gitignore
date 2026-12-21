@@ -21,3 +21,8 @@ node_modules/
 Thumbs.db
 .idea/
 .vscode/
+
+.venv-e2e/
+__pycache__/
+.pytest_cache/
+test-results/

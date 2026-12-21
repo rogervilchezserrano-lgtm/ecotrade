@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace EcoTrade\Models;
 
+use EcoTrade\Core\Fila;
+
 /**
  * Entitat recurs, amb el nom de la categoria i de la persona propietaria (JOIN).
  * Mai conte l'email de la persona propietaria.
@@ -30,16 +32,16 @@ final class Recurs
     public static function desDeFila(array $fila): self
     {
         return new self(
-            (int) $fila['id_recurs'],
-            (string) $fila['titol'],
-            (string) $fila['descripcio'],
-            (int) $fila['id_categoria'],
-            (string) ($fila['nom_categoria'] ?? ''),
-            (int) $fila['id_propietari'],
-            trim(((string) ($fila['nom_propietari'] ?? '')) . ' ' . ((string) ($fila['cognoms_propietari'] ?? ''))),
-            (string) $fila['estat'],
-            (string) $fila['data_publicacio'],
-            (bool) ($fila['actiu_propietari'] ?? true)
+            Fila::enter($fila, 'id_recurs'),
+            Fila::text($fila, 'titol'),
+            Fila::text($fila, 'descripcio'),
+            Fila::enter($fila, 'id_categoria'),
+            Fila::text($fila, 'nom_categoria'),
+            Fila::enter($fila, 'id_propietari'),
+            trim(Fila::text($fila, 'nom_propietari') . ' ' . Fila::text($fila, 'cognoms_propietari')),
+            Fila::text($fila, 'estat'),
+            Fila::text($fila, 'data_publicacio'),
+            Fila::bool($fila, 'actiu_propietari', true)
         );
     }
 

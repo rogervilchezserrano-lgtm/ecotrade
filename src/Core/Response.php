@@ -40,6 +40,16 @@ final class Response
         return $this->status;
     }
 
+    /**
+     * Cos de la resposta abans de serialitzar-lo (els tests el fan servir).
+     *
+     * @return array<string, mixed>
+     */
+    public function payload(): array
+    {
+        return $this->payload;
+    }
+
     public function send(): void
     {
         if (!headers_sent()) {

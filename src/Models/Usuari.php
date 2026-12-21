@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace EcoTrade\Models;
 
+use EcoTrade\Core\Fila;
+
 /**
  * Entitat persona usuaria. El hash de la contrasenya no surt mai d'aqui cap a l'API.
  */
@@ -25,14 +27,14 @@ final class Usuari
     public static function desDeFila(array $fila): self
     {
         return new self(
-            (int) $fila['id_usuari'],
-            (string) $fila['nom'],
-            (string) $fila['cognoms'],
-            (string) $fila['email'],
-            (string) $fila['password_hash'],
-            (string) $fila['rol'],
-            (bool) $fila['actiu'],
-            (string) ($fila['data_alta'] ?? '')
+            Fila::enter($fila, 'id_usuari'),
+            Fila::text($fila, 'nom'),
+            Fila::text($fila, 'cognoms'),
+            Fila::text($fila, 'email'),
+            Fila::text($fila, 'password_hash'),
+            Fila::text($fila, 'rol'),
+            Fila::bool($fila, 'actiu'),
+            Fila::text($fila, 'data_alta')
         );
     }
 
