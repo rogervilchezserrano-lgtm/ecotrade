@@ -15,7 +15,14 @@
     --bs-link-hover-color-rgb: 20, 83, 45;
     --bs-body-color: var(--eco-text);
     --bs-body-bg: var(--eco-fons);
+
+    /* Errors: el vermell per defecte de Bootstrap (#dc3545) dona 4.24:1 sobre el fons; aquest dona 6.5:1 sobre blanc */
+    --bs-form-invalid-color: #b02a37;
+    --bs-form-invalid-border-color: #b02a37;
 }
+.btn-outline-danger { --bs-btn-color: #b02a37; --bs-btn-border-color: #b02a37; --bs-btn-hover-bg: #b02a37; --bs-btn-hover-border-color: #b02a37; --bs-btn-active-bg: #8c1f2a; --bs-btn-active-border-color: #8c1f2a; }
+/* Vora dels camps: >= 3:1 (WCAG 1.4.11) */
+.form-control, .form-select { border-color: #767676; }
 
 body { color: var(--eco-text); background: var(--eco-fons); }
 
@@ -39,7 +46,12 @@ body { color: var(--eco-text); background: var(--eco-fons); }
 }
 
 /* Navbar */
-.navbar-eco { background: var(--eco-verd-fosc); }
+.navbar-eco {
+    background: var(--eco-verd-fosc);
+    /* Bootstrap pinta .nav-link.active amb una variable propia (negre): es fixa tot a blanc (9.1:1 sobre #14532d) */
+    --bs-navbar-color: #fff; --bs-navbar-hover-color: #fff; --bs-navbar-active-color: #fff;
+    --bs-navbar-brand-color: #fff; --bs-navbar-brand-hover-color: #fff; --bs-navbar-brand-active-color: #fff;
+}
 .navbar-eco .navbar-brand,
 .navbar-eco .nav-link { color: #fff; }
 .navbar-eco .nav-link:hover,
@@ -54,7 +66,7 @@ body { color: var(--eco-text); background: var(--eco-fons); }
 .footer-eco { background: var(--eco-verd-clar); color: var(--eco-gris); border-top: 1px solid #cfe3d6; }
 
 /* Foco visible per a tothom (teclat) */
-:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; } /* 6.7:1 sobre blanc, 6.3:1 sobre el fons */
 .navbar-eco :focus-visible { outline-color: #fff; }
 main:focus, h1:focus { outline: none; }
 
@@ -116,4 +128,6 @@ main p a:not(.btn), main li a:not(.btn), .footer-eco a { text-decoration: underl
 
 /* Taules de dades en pantalles petites: scroll horitzontal dins de la targeta, sense trencar la pagina */
 .table-responsive { -webkit-overflow-scrolling: touch; }
-.table-responsive:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
+.table-responsive:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; }
+.card-eco > .table-responsive { overflow-y: hidden; border-radius: .75rem; }
+.tabla-amplia { min-width: 42rem; }

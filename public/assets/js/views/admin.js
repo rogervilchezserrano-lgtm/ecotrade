@@ -139,7 +139,7 @@ async function pintarCategories(panell) {
         zona.replaceChildren(
             el('div', { class: 'card-eco' },
                 el('div', { class: 'table-responsive' },
-                    el('table', { class: 'table align-middle mb-0' },
+                    el('table', { class: 'table align-middle mb-0 tabla-amplia' },
                         el('caption', { class: 'visually-hidden', text: 'Categories amb el nombre de recursos' }),
                         el('thead', {}, el('tr', {},
                             el('th', { scope: 'col', text: 'Nom' }),
@@ -239,7 +239,7 @@ async function pintarPersones(panell) {
         });
         zona.replaceChildren(el('div', { class: 'card-eco' },
             el('div', { class: 'table-responsive' },
-                el('table', { class: 'table align-middle mb-0' },
+                el('table', { class: 'table align-middle mb-0 tabla-amplia' },
                     el('caption', { class: 'visually-hidden', text: 'Persones usuàries' }),
                     el('thead', {}, el('tr', {},
                         el('th', { scope: 'col', text: 'Nom' }),
