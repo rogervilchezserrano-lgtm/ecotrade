@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EcoTrade</title>
     <meta name="description" content="EcoTrade: plataforma gratuïta per prestar i intercanviar recursos dins d'una comunitat.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#14532d">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
           integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/css/app.css">
@@ -16,7 +18,15 @@
     <header>
         <nav class="navbar navbar-expand-md navbar-eco" aria-label="Navegació principal">
             <div class="container">
-                <a class="navbar-brand fw-bold" href="#/">EcoTrade</a>
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#/">
+                    <svg class="logo-eco" width="30" height="30" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                        <rect width="64" height="64" rx="14" fill="#fff"/>
+                        <path d="M32 12c-11 4-17 13-15 25 9 1 17-3 20-12 1-4 0-9-5-13z" fill="#14532d"/>
+                        <path d="M20 46c4-9 9-15 16-20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M18 46h28M40 40l6 6-6 6" fill="none" stroke="#1f6f43" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>EcoTrade</span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
                         aria-controls="menu-principal" aria-expanded="false" aria-label="Mostra o amaga el menú">
                     <span class="navbar-toggler-icon"></span>
@@ -43,12 +53,13 @@
 
     <footer class="footer-eco py-3 mt-auto">
         <div class="container small">
-            EcoTrade &middot; Plataforma gratuïta per prestar i intercanviar recursos &middot; Projecte UAB (Fase II)
+            <p class="mb-1"><strong>EcoTrade</strong> &middot; Plataforma gratuïta per prestar i intercanviar recursos dins d'una comunitat.</p>
+            <p class="mb-0">104740 Programació d'Aplicacions en Tecnologia Web &middot; Grau en Comunicació Interactiva (UAB) &middot; Projecte 2, Fase II &middot; Víctor Peralta i Roger Vilchez</p>
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+            integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous" defer></script>
     <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>

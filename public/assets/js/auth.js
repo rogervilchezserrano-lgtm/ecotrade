@@ -16,7 +16,7 @@ export function alCanviarUsuari(f) {
     oients.push(f);
 }
 
-async function carregarCsrf() {
+export async function carregarCsrf() {
     const dades = await get('auth/csrf');
     setCsrfToken(dades.token);
 }
@@ -39,7 +39,16 @@ export async function registre(camps) {
 }
 
 export async function logout() {
-    await post('auth/logout');
+    try {
+        await post('auth/logout');
+    } catch (e) {
+        if (e.status !== 401) { throw e; } // 401: ja no hi havia sessio, el resultat es el mateix
+    }
+    await tancarSessioLocal();
+}
+
+/** La sessio del servidor ja no existeix (logout, baixa, caducitat): neteja l'estat i demana un token nou. */
+export async function tancarSessioLocal() {
     setUsuari(null);
-    await carregarCsrf(); // la sessio s'ha destruit: cal un token nou
+    await carregarCsrf();
 }

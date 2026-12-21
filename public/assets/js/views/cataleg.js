@@ -102,7 +102,7 @@ export async function vistaCataleg(params, contenidor) {
         } catch (e) {
             if (id !== peticio) { return; }
             resum.textContent = '';
-            zona.replaceChildren(blocError(e.message));
+            zona.replaceChildren(blocError(e));
         } finally {
             if (id === peticio) { zona.removeAttribute('aria-busy'); }
         }

@@ -1,5 +1,5 @@
 // Navbar dinamica segons la sessio i el rol. Tot el text es posa amb textContent.
-import { alCanviarUsuari, logout, usuariActual } from './auth.js';
+import { alCanviarUsuari, esAdmin, logout, usuariActual } from './auth.js';
 import { navegar, rutaActual } from './router.js';
 import { alertaError, alertaExit } from './ui.js';
 
@@ -22,7 +22,10 @@ export function pintarNavbar() {
 
     esquerra.replaceChildren(...(u === null
         ? [item('Inici', '/')]
-        : [item('Catàleg', '/cataleg'), item('Els meus recursos', '/meus-recursos'), item('Els meus préstecs', '/prestecs')]));
+        : [
+            item('Catàleg', '/cataleg'), item('Els meus recursos', '/meus-recursos'), item('Els meus préstecs', '/prestecs'),
+            ...(esAdmin() ? [item('Administració', '/admin')] : []),
+        ]));
     dreta.replaceChildren();
 
     if (u === null) {

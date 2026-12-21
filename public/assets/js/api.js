@@ -12,7 +12,21 @@ export class ApiError extends Error {
         super(missatge);
         this.status = status;
         this.errors = errors;
+        this.sessioCaducada = false;
     }
+
+    /** Error de xarxa o del servidor: te sentit oferir "Torna-ho a provar". */
+    get reintentable() {
+        return this.status === 0 || this.status >= 500;
+    }
+}
+
+// Un 401 en qualsevol peticio (menys les d'autenticacio) vol dir sessio caducada o compte desactivat.
+let alCaducar = null;
+const SENSE_GESTIO_401 = ['auth/login', 'auth/register', 'auth/me', 'auth/csrf', 'auth/logout'];
+
+export function alSessioCaducada(funcio) {
+    alCaducar = funcio;
 }
 
 export async function api(metode, cami, cos = null) {
@@ -47,11 +61,18 @@ export async function api(metode, cami, cos = null) {
     try {
         dades = await resposta.json();
     } catch {
-        throw new ApiError(resposta.status, 'El servidor ha enviat una resposta no vàlida.');
+        throw new ApiError(resposta.status || 500, resposta.status === 503
+            ? 'El servei no està disponible ara mateix. Torna-ho a provar d\'aquí a una estona.'
+            : 'El servidor ha enviat una resposta no vàlida.');
     }
 
     if (!resposta.ok || !dades.ok) {
-        throw new ApiError(resposta.status, dades.error || 'S\'ha produït un error.', dades.errors || {});
+        const error = new ApiError(resposta.status, dades.error || 'S\'ha produït un error.', dades.errors || {});
+        if (resposta.status === 401 && alCaducar && !SENSE_GESTIO_401.includes(cami)) {
+            error.sessioCaducada = true;
+            alCaducar();
+        }
+        throw error;
     }
     return dades.data;
 }
@@ -59,4 +80,4 @@ export async function api(metode, cami, cos = null) {
 export const get = (cami) => api('GET', cami);
 export const post = (cami, cos) => api('POST', cami, cos);
 export const put = (cami, cos) => api('PUT', cami, cos);
-export const del = (cami) => api('DELETE', cami);
+export const del = (cami, cos = null) => api('DELETE', cami, cos);

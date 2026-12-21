@@ -106,3 +106,14 @@ main:focus, h1:focus { outline: none; }
 .targeta-accio { position: relative; z-index: 2; }
 .descripcio-recurs { white-space: pre-line; overflow-wrap: anywhere; }
 .pagination { --bs-pagination-active-bg: var(--eco-verd); --bs-pagination-active-border-color: var(--eco-verd); --bs-pagination-color: var(--eco-verd); }
+
+/* Logo */
+.logo-eco { flex: none; }
+.navbar-eco .navbar-brand { letter-spacing: .01em; }
+
+/* Enllacos sempre subratllats dins del text (no depenen nomes del color) */
+main p a:not(.btn), main li a:not(.btn), .footer-eco a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Taules de dades en pantalles petites: scroll horitzontal dins de la targeta, sense trencar la pagina */
+.table-responsive { -webkit-overflow-scrolling: touch; }
+.table-responsive:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }

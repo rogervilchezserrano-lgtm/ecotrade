@@ -1,5 +1,6 @@
 // Ajudes de formularis: camps accessibles, validacio previa al client i errors del servidor.
 // La validacio real es sempre al servidor; aixo nomes millora l'experiencia.
+import { protegirCanvis } from './router.js';
 
 /**
  * Crea un grup <div> amb <label for>, <input> i un bloc d'error associat amb aria-describedby.
@@ -162,4 +163,19 @@ export async function mentreEnvia(boto, tasca) {
         boto.removeAttribute('aria-busy');
         boto.textContent = textOriginal;
     }
+}
+
+/**
+ * Avisa en sortir de la pagina si el formulari te canvis sense desar.
+ * Retorna { netejar() }: cal cridar-lo quan es desa be, abans de navegar.
+ */
+export function vigilarCanvis(...formularis) {
+    let brut = false;
+    const marcar = () => { brut = true; };
+    formularis.forEach((f) => {
+        f.addEventListener('input', marcar);
+        f.addEventListener('change', marcar);
+    });
+    protegirCanvis(() => brut);
+    return { netejar() { brut = false; } };
 }

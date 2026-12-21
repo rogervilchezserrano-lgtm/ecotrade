@@ -26,6 +26,6 @@ export async function vistaMeusRecursos(params, contenidor) {
         zona.replaceChildren(nota, el('div', { class: 'row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-3' },
             recursos.map((r) => targetaRecurs(r, { accions: true }))));
     } catch (e) {
-        zona.replaceChildren(blocError(e.message));
+        zona.replaceChildren(blocError(e));
     }
 }
