@@ -86,3 +86,9 @@ htdocs/
 ## PUT i DELETE a InfinityFree
 
 El hosting només admet GET i POST. L'API té semàntica REST, però el client envia PUT i DELETE com a `POST` amb la capçalera `X-HTTP-Method-Override: PUT|DELETE`. `Request` la llegeix (només sobre POST) i el router usa el mètode real.
+
+## Accessibilitat i qualitat (Fase 4)
+
+L'informe amb les puntuacions de Lighthouse (accessibilitat, bones pràctiques i rendiment de cada vista), els contrastos calculats amb els colors reals i la revisió manual és a [`docs/accessibilitat.md`](docs/accessibilitat.md).
+
+Errors globals al client: un 401 en qualsevol petició (sessió caducada o compte desactivat) porta a `#/login` amb l'avís «La teva sessió ha caducat» i, després d'iniciar sessió, es torna a la ruta original; un error de xarxa o un 503 mostren un missatge amb el botó «Torna-ho a provar»; les rutes inexistents mostren la vista 404. Els formularis avisen en sortir amb canvis sense desar.
