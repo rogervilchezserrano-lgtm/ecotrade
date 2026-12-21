@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EcoTrade\Tests\Support;
 
+use EcoTrade\Core\Fila;
 use EcoTrade\DAO\PrestecDAOInterface;
 use EcoTrade\Models\Prestec;
 
@@ -71,7 +72,7 @@ final class MemPrestecDAO implements PrestecDAOInterface
         return count(array_filter(
             $this->m->prestecs,
             fn (array $f): bool => $f['estat'] === 'actiu'
-                && ($this->m->recursos[$f['id_recurs']]['id_propietari'] ?? 0) === $idPropietari
+                && Fila::enter($this->m->recursos[Fila::enter($f, 'id_recurs')] ?? [], 'id_propietari') === $idPropietari
         ));
     }
 
@@ -119,14 +120,14 @@ final class MemPrestecDAO implements PrestecDAOInterface
     /** @param array<string, mixed> $f */
     private function model(array $f, string $avui): Prestec
     {
-        $recurs = $this->m->recursos[$f['id_recurs']];
-        $prop = $this->m->usuaris[$recurs['id_propietari']];
-        $soll = $this->m->usuaris[$f['id_sollicitant']];
+        $recurs = $this->m->recursos[Fila::enter($f, 'id_recurs')];
+        $prop = $this->m->usuaris[Fila::enter($recurs, 'id_propietari')];
+        $soll = $this->m->usuaris[Fila::enter($f, 'id_sollicitant')];
         return Prestec::desDeFila($f + [
             'titol' => $recurs['titol'],
             'estat_recurs' => $recurs['estat'],
             'id_categoria' => $recurs['id_categoria'],
-            'nom_categoria' => $this->m->categories[$recurs['id_categoria']]['nom'] ?? '',
+            'nom_categoria' => $this->m->categories[Fila::enter($recurs, 'id_categoria')]['nom'] ?? '',
             'id_propietari' => $recurs['id_propietari'],
             'nom_propietari' => $prop['nom'],
             'cognoms_propietari' => $prop['cognoms'],

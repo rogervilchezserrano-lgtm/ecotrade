@@ -207,18 +207,16 @@ final class PrestecServiceTest extends TestCase
         $laura = $this->e->persona('Laura');
         $estatInicial = $this->e->m->instantania();
 
+        $this->expectException(\RuntimeException::class);
         try {
             $this->e->m->transaccio(function () use ($recurs, $laura): void {
                 $this->e->prestecs->crear($recurs->id, $laura->id, $this->e->avui(), $this->e->dies(3));
                 $this->e->recursos->canviarEstat($recurs->id, 'prestat');
                 throw new \RuntimeException('fallada simulada');
             });
-            self::fail('Hauria de propagar l\'excepció');
-        } catch (\RuntimeException) {
-            // esperat
+        } finally {
+            self::assertSame($estatInicial, $this->e->m->instantania(), 'rollback complet');
         }
-
-        self::assertSame($estatInicial, $this->e->m->instantania());
     }
 
     #[Test]

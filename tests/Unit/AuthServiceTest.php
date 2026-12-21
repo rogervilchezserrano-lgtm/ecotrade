@@ -22,7 +22,10 @@ final class AuthServiceTest extends TestCase
         $this->e = new Escenari();
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $canvis
+     * @return array<string, mixed>
+     */
     private function dadesRegistre(array $canvis = []): array
     {
         return $canvis + [
@@ -273,6 +276,5 @@ final class AuthServiceTest extends TestCase
         $this->e->auth->assertOwnerOrAdmin($propietari, $propietari->id);
         $this->e->auth->assertOwnerOrAdmin($admin, $propietari->id);
         $this->assertHttp(403, fn () => $this->e->auth->assertOwnerOrAdmin($altra, $propietari->id));
-        self::assertTrue(true);
     }
 }

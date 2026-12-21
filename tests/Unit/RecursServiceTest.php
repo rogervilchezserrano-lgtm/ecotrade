@@ -21,7 +21,10 @@ final class RecursServiceTest extends TestCase
         $this->e = new Escenari();
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $canvis
+     * @return array<string, mixed>
+     */
     private function dades(array $canvis = []): array
     {
         return $canvis + [
@@ -180,7 +183,6 @@ final class RecursServiceTest extends TestCase
         $this->e->prestec($recurs, $this->e->persona('Laura'));
 
         $this->assertHttp(409, fn () => $this->e->recursService->eliminar($recurs->id, $marc), [], 'préstec actiu');
-        self::assertNotNull($this->e->recursos->trobarPerId($recurs->id));
         self::assertSame('prestat', $this->e->recursos->trobarPerId($recurs->id)?->estat);
     }
 
@@ -407,7 +409,9 @@ final class RecursServiceTest extends TestCase
         self::assertArrayHasKey('data_retorn_prev', $altra);
         self::assertArrayNotHasKey('sollicitant', $altra);
         self::assertArrayNotHasKey('id', $altra);
-        self::assertArrayHasKey('sollicitant', $this->e->recursService->detall($recurs->id, $this->e->admin())['prestec_actual']);
+        $perAdmin = $this->e->recursService->detall($recurs->id, $this->e->admin())['prestec_actual'];
+        self::assertIsArray($perAdmin);
+        self::assertArrayHasKey('sollicitant', $perAdmin);
     }
 
     #[Test]

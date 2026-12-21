@@ -34,7 +34,6 @@ final class PrestecService
         private readonly PrestecDAOInterface $prestecs,
         private readonly RecursDAOInterface $recursos,
         private readonly UsuariDAOInterface $usuaris,
-        private readonly AuthService $auth,
         ?callable $rellotge = null
     ) {
         $this->rellotge = $rellotge !== null ? Closure::fromCallable($rellotge) : static fn (): int => time();

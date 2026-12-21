@@ -87,7 +87,7 @@ final class AuthService
     public function login(string $email, string $contrasenya): Usuari
     {
         $ara = ($this->rellotge)();
-        $bloqueigFins = (int) $this->session->get(self::CLAU_BLOQUEIG, 0);
+        $bloqueigFins = $this->enterDeSessio(self::CLAU_BLOQUEIG);
         if ($bloqueigFins > $ara) {
             $minuts = (int) ceil(($bloqueigFins - $ara) / 60);
             throw new HttpException(
@@ -110,7 +110,7 @@ final class AuthService
 
         $usuari = $this->dao->trobarPerEmail($email);
         // Es verifica sempre un hash (fals si no existeix) perque el temps de resposta no delati si l'email existeix.
-        $correcte = password_verify($contrasenya, $usuari?->passwordHash ?? $this->hashFals());
+        $correcte = password_verify($contrasenya, $usuari !== null ? $usuari->passwordHash : $this->hashFals());
 
         if ($usuari === null || !$correcte) {
             $this->registrarFallada($ara);
@@ -193,13 +193,19 @@ final class AuthService
 
     private function registrarFallada(int $ara): void
     {
-        $intents = (int) $this->session->get(self::CLAU_INTENTS, 0) + 1;
+        $intents = $this->enterDeSessio(self::CLAU_INTENTS) + 1;
         if ($intents >= self::MAX_INTENTS) {
             $this->session->set(self::CLAU_BLOQUEIG, $ara + self::BLOQUEIG_SEGONS);
             $this->session->remove(self::CLAU_INTENTS);
             return;
         }
         $this->session->set(self::CLAU_INTENTS, $intents);
+    }
+
+    private function enterDeSessio(string $clau): int
+    {
+        $v = $this->session->get($clau, 0);
+        return is_int($v) ? $v : 0;
     }
 
     private function hashFals(): string

@@ -19,7 +19,11 @@ final class Memoria
     /** @var array<int, array<string, mixed>> */
     public array $categories = [];
 
-    /** Registre de crides de bloqueig / escriptura, per comprovar l'ordre. @var list<string> */
+    /**
+     * Registre de crides de bloqueig / escriptura, per comprovar l'ordre.
+     *
+     * @var list<string>
+     */
     public array $registre = [];
 
     private int $seq = 0;
@@ -31,13 +35,13 @@ final class Memoria
         return ++$this->seq;
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>, 2: array<int, array<string, mixed>>, 3: array<int, array<string, mixed>>} */
     public function instantania(): array
     {
         return [$this->usuaris, $this->recursos, $this->prestecs, $this->categories];
     }
 
-    /** @param array<string, mixed> $s */
+    /** @param array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>, 2: array<int, array<string, mixed>>, 3: array<int, array<string, mixed>>} $s */
     public function restaurar(array $s): void
     {
         [$this->usuaris, $this->recursos, $this->prestecs, $this->categories] = $s;

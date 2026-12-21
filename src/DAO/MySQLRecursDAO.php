@@ -40,7 +40,7 @@ final class MySQLRecursDAO implements RecursDAOInterface
         $st->bindValue(':limit', $limit, PDO::PARAM_INT);
         $st->bindValue(':offset', $offset, PDO::PARAM_INT);
         $st->execute();
-        return array_map(static fn (array $f): Recurs => Recurs::desDeFila($f), $st->fetchAll());
+        return array_map(static fn (array $f): Recurs => Recurs::desDeFila($f), Resultat::files($st));
     }
 
     public function comptar(array $filtres): int
@@ -51,7 +51,7 @@ final class MySQLRecursDAO implements RecursDAOInterface
             $st->bindValue($nom, $valor, is_int($valor) ? PDO::PARAM_INT : PDO::PARAM_STR);
         }
         $st->execute();
-        return (int) $st->fetchColumn();
+        return Resultat::enter($st);
     }
 
     /**
@@ -82,13 +82,14 @@ final class MySQLRecursDAO implements RecursDAOInterface
         return [implode(' AND ', $where), $params];
     }
 
+    /** @return list<Recurs> */
     public function llistarDelPropietari(int $idPropietari): array
     {
         $st = $this->pdo()->prepare(
             self::SELECT . ' WHERE r.id_propietari = :id ORDER BY r.data_publicacio DESC, r.id_recurs DESC'
         );
         $st->execute([':id' => $idPropietari]);
-        return array_map(static fn (array $f): Recurs => Recurs::desDeFila($f), $st->fetchAll());
+        return array_map(static fn (array $f): Recurs => Recurs::desDeFila($f), Resultat::files($st));
     }
 
     public function trobarPerId(int $id): ?Recurs
@@ -114,7 +115,7 @@ final class MySQLRecursDAO implements RecursDAOInterface
         }
         $st = $this->pdo()->prepare(self::SELECT . ' WHERE r.id_recurs = :id');
         $st->execute([':id' => $id]);
-        $fila = $st->fetch();
+        $fila = Resultat::fila($st);
         return is_array($fila) ? Recurs::desDeFila($fila) : null;
     }
 

@@ -24,7 +24,11 @@ interface RecursDAOInterface
     /** @param array{categoria: ?int, estat: ?string, q: ?string} $filtres */
     public function comptar(array $filtres): int;
 
-    /** Tots els recursos d'una persona, incloent-hi els de baixa. @return list<Recurs> */
+    /**
+     * Tots els recursos d'una persona, incloent-hi els de baixa.
+     *
+     * @return list<Recurs>
+     */
     public function llistarDelPropietari(int $idPropietari): array;
 
     public function trobarPerId(int $id): ?Recurs;

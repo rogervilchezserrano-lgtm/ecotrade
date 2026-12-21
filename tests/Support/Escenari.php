@@ -48,7 +48,7 @@ final class Escenari
         $rellotge = fn (): int => $this->ara;
         $this->auth = new AuthService($this->usuaris, $this->sessio, $rellotge);
         $this->recursService = new RecursService($this->recursos, $this->categories, $this->auth, $this->prestecs, $rellotge);
-        $this->prestecService = new PrestecService($this->prestecs, $this->recursos, $this->usuaris, $this->auth, $rellotge);
+        $this->prestecService = new PrestecService($this->prestecs, $this->recursos, $this->usuaris, $rellotge);
         $this->usuariService = new UsuariService($this->usuaris, $this->recursos, $this->prestecs, $this->auth);
         $this->categoriaService = new CategoriaService($this->categories);
         $this->idCategoria = $this->categories->crear('Eines', null);
@@ -62,7 +62,7 @@ final class Escenari
     /** Data relativa a avui, p. ex. dies(3) o dies(-1). */
     public function dies(int $n): string
     {
-        return date('Y-m-d', strtotime(($n >= 0 ? '+' : '') . $n . ' days', $this->ara));
+        return date('Y-m-d', $this->ara + $n * 86400);
     }
 
     public function avancar(int $segons): void
@@ -108,7 +108,11 @@ final class Escenari
         return $id;
     }
 
-    /** Dades valides per demanar un prestec. @return array<string, mixed> */
+    /**
+     * Dades valides per demanar un prestec.
+     *
+     * @return array<string, mixed>
+     */
     public function dadesPrestec(Recurs $recurs, ?string $inici = null, ?string $retorn = null): array
     {
         return [

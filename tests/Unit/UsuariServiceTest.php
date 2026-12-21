@@ -45,7 +45,10 @@ final class UsuariServiceTest extends TestCase
 
     // ---- Contrasenya ----
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $canvis
+     * @return array<string, mixed>
+     */
     private function dadesContrasenya(array $canvis = []): array
     {
         return $canvis + [
@@ -62,7 +65,7 @@ final class UsuariServiceTest extends TestCase
 
         $this->e->usuariService->canviarContrasenya($p, $this->dadesContrasenya());
 
-        $hash = $this->e->usuaris->trobarPerId($p->id)?->passwordHash ?? '';
+        $hash = ($this->e->usuaris->trobarPerId($p->id) ?? throw new \LogicException('persona'))->passwordHash;
         self::assertTrue(password_verify('Nova-clau-5678', $hash));
         self::assertFalse(password_verify(Escenari::CONTRASENYA, $hash));
         self::assertSame(1, $this->e->sessio->regeneracions);
@@ -75,7 +78,7 @@ final class UsuariServiceTest extends TestCase
 
         $this->assertHttp(422, fn () => $this->e->usuariService->canviarContrasenya($p, $this->dadesContrasenya(['contrasenya_actual' => 'equivocada'])), ['contrasenya_actual']);
 
-        self::assertTrue(password_verify(Escenari::CONTRASENYA, $this->e->usuaris->trobarPerId($p->id)?->passwordHash ?? ''));
+        self::assertTrue(password_verify(Escenari::CONTRASENYA, ($this->e->usuaris->trobarPerId($p->id) ?? throw new \LogicException('persona'))->passwordHash));
         self::assertSame(0, $this->e->sessio->regeneracions);
     }
 

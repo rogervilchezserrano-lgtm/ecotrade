@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EcoTrade\Tests\Support;
 
+use EcoTrade\Core\Fila;
 use EcoTrade\DAO\CategoriaDAOInterface;
 use EcoTrade\DAO\DuplicatException;
 use EcoTrade\DAO\RestriccioException;
@@ -61,7 +62,7 @@ final class MemCategoriaDAO implements CategoriaDAOInterface
     private function assegurarUnic(string $nom, int $excepte): void
     {
         foreach ($this->m->categories as $id => $c) {
-            if ($id !== $excepte && mb_strtolower($c['nom']) === mb_strtolower($nom)) {
+            if ($id !== $excepte && mb_strtolower(Fila::text($c, 'nom')) === mb_strtolower($nom)) {
                 throw new DuplicatException('nom duplicat');
             }
         }
@@ -70,6 +71,6 @@ final class MemCategoriaDAO implements CategoriaDAOInterface
     /** @param array<string, mixed> $f */
     private function model(array $f): Categoria
     {
-        return Categoria::desDeFila($f + ['num_recursos' => $this->comptarRecursos((int) $f['id_categoria'])]);
+        return Categoria::desDeFila($f + ['num_recursos' => $this->comptarRecursos(Fila::enter($f, 'id_categoria'))]);
     }
 }

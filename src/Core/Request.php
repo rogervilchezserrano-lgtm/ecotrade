@@ -32,14 +32,14 @@ final class Request
         $headers = [];
         foreach ($_SERVER as $k => $v) {
             if (str_starts_with($k, 'HTTP_')) {
-                $headers[strtolower(str_replace('_', '-', substr($k, 5)))] = (string) $v;
+                $headers[strtolower(str_replace('_', '-', substr($k, 5)))] = Fila::text(['v' => $v], 'v');
             }
         }
         if (isset($_SERVER['CONTENT_TYPE'])) {
-            $headers['content-type'] = (string) $_SERVER['CONTENT_TYPE'];
+            $headers['content-type'] = Fila::text($_SERVER, 'CONTENT_TYPE');
         }
 
-        $metode = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        $metode = strtoupper(Fila::text($_SERVER, 'REQUEST_METHOD', 'GET'));
         if ($metode === 'POST' && isset($headers['x-http-method-override'])) {
             $override = strtoupper(trim($headers['x-http-method-override']));
             if (in_array($override, self::OVERRIDABLE, true)) {
@@ -47,7 +47,7 @@ final class Request
             }
         }
 
-        $uri = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+        $uri = (string) parse_url(Fila::text($_SERVER, 'REQUEST_URI', '/'), PHP_URL_PATH);
         $uri = rawurldecode($uri);
         $pos = strpos($uri, '/api/');
         if ($pos !== false) {
@@ -66,7 +66,7 @@ final class Request
             if ($cru !== false && trim($cru) !== '') {
                 $decoded = json_decode($cru, true);
                 if (is_array($decoded)) {
-                    $json = $decoded;
+                    $json = Fila::claus($decoded);
                 } else {
                     $invalid = true;
                 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EcoTrade\Tests\Support;
 
+use EcoTrade\Core\Fila;
 use EcoTrade\DAO\DuplicatException;
 use EcoTrade\DAO\UsuariDAOInterface;
 use EcoTrade\Models\Usuari;
@@ -48,7 +49,7 @@ final class MemUsuariDAO implements UsuariDAOInterface
     {
         $files = [];
         foreach ($this->m->usuaris as $id => $u) {
-            if ($q !== null && stripos($u['nom'] . ' ' . $u['cognoms'] . ' ' . $u['email'], $q) === false) {
+            if ($q !== null && stripos(Fila::text($u, 'nom') . ' ' . Fila::text($u, 'cognoms') . ' ' . Fila::text($u, 'email'), $q) === false) {
                 continue;
             }
             $sollicitant = 0;
@@ -58,7 +59,7 @@ final class MemUsuariDAO implements UsuariDAOInterface
                     continue;
                 }
                 $sollicitant += $p['id_sollicitant'] === $id ? 1 : 0;
-                $propietari += $this->m->recursos[$p['id_recurs']]['id_propietari'] === $id ? 1 : 0;
+                $propietari += Fila::enter($this->m->recursos[Fila::enter($p, 'id_recurs')], 'id_propietari') === $id ? 1 : 0;
             }
             $numRecursos = count(array_filter(
                 $this->m->recursos,

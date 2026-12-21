@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EcoTrade\Tests\Support;
 
+use EcoTrade\Core\Fila;
 use EcoTrade\DAO\RecursDAOInterface;
 use EcoTrade\DAO\RestriccioException;
 use EcoTrade\Models\Recurs;
@@ -108,8 +109,8 @@ final class MemRecursDAO implements RecursDAOInterface
      */
     private function coincideix(array $f, array $filtres): bool
     {
-        $propietari = $this->m->usuaris[$f['id_propietari']] ?? null;
-        if ($f['estat'] === 'baixa' || $propietari === null || (int) $propietari['actiu'] === 0) {
+        $propietari = $this->m->usuaris[Fila::enter($f, 'id_propietari')] ?? null;
+        if ($f['estat'] === 'baixa' || $propietari === null || !Fila::bool($propietari, 'actiu')) {
             return false;
         }
         if ($filtres['categoria'] !== null && $f['id_categoria'] !== $filtres['categoria']) {
@@ -118,7 +119,7 @@ final class MemRecursDAO implements RecursDAOInterface
         if ($filtres['estat'] !== null && $f['estat'] !== $filtres['estat']) {
             return false;
         }
-        if ($filtres['q'] !== null && stripos($f['titol'] . ' ' . $f['descripcio'], $filtres['q']) === false) {
+        if ($filtres['q'] !== null && stripos(Fila::text($f, 'titol') . ' ' . Fila::text($f, 'descripcio'), $filtres['q']) === false) {
             return false;
         }
         return true;
@@ -127,9 +128,9 @@ final class MemRecursDAO implements RecursDAOInterface
     /** @param array<string, mixed> $f */
     private function model(array $f): Recurs
     {
-        $p = $this->m->usuaris[$f['id_propietari']] ?? ['nom' => '', 'cognoms' => '', 'actiu' => 1];
+        $p = $this->m->usuaris[Fila::enter($f, 'id_propietari')] ?? ['nom' => '', 'cognoms' => '', 'actiu' => 1];
         return Recurs::desDeFila($f + [
-            'nom_categoria' => $this->m->categories[$f['id_categoria']]['nom'] ?? '',
+            'nom_categoria' => $this->m->categories[Fila::enter($f, 'id_categoria')]['nom'] ?? '',
             'nom_propietari' => $p['nom'],
             'cognoms_propietari' => $p['cognoms'],
             'actiu_propietari' => $p['actiu'],
