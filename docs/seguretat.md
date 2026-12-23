@@ -128,7 +128,7 @@ PRODUCCIO_PENDENT
 
 - **Comptes de demostració**: Laura, Marc, Pau i Aina comparteixen la contrasenya `Usuari-2026`, que és pública al README. Només tenen dades de mostra; el compte d'administració té una contrasenya pròpia que no és al repositori.
 - **Bloqueig com a denegació de servei**: qui conegui un email pot bloquejar-ne el login 5 minuts amb 5 errades. És el compromís habitual d'un límit per compte; el límit expira sol i no revela res.
-- **IP**: el límit per IP es basa en `REMOTE_ADDR`. Si el servidor és darrere d'un proxy que amaga l'adreça real, el límit per IP actua sobre l'adreça del proxy (vegeu la nota de producció a la secció 5).
+- **IP**: el límit per IP es basa en `REMOTE_ADDR`. S'ha comprovat a producció amb un fitxer de diagnòstic temporal (ja eliminat) que darrere del proxy d'InfinityFree (`openresty`) PHP rep l'adreça pública real de cada client: `REMOTE_ADDR` coincidia amb l'adreça pública de qui provava i `X-Forwarded-For` i `X-Real-IP` portaven la mateixa. No és, doncs, una adreça compartida del proxy, i el límit per IP es manté activat. No es fa servir `X-Forwarded-For`, perquè un client podria falsejar-lo.
 - **Registre (`auth/register`)**: no té límit d'altes ni CAPTCHA, i la resposta 409 «correu ja registrat» permet saber si un email té compte. S'ha preferit la usabilitat; es podria limitar per IP amb la mateixa taula.
 - **Sense registre d'auditoria** de les accions (només el log d'errors del servidor).
 - **Sessió**: la cookie és de sessió (caduca en tancar el navegador); no hi ha caducitat absoluta al servidor més enllà de la recollida de brossa de PHP.
