@@ -28,6 +28,9 @@ final class Request
     ) {
     }
 
+    /**
+     * Construeix la petició a partir de $_SERVER, $_GET i el cos JSON (aplica X-HTTP-Method-Override).
+     */
     public static function fromGlobals(): self
     {
         $headers = [];
@@ -79,6 +82,9 @@ final class Request
         return new self($metode, $path, $query, $headers, $json, $invalid, Fila::text($_SERVER, 'REMOTE_ADDR'));
     }
 
+    /**
+     * Mètode HTTP efectiu (ja amb l'override aplicat).
+     */
     public function method(): string
     {
         return $this->method;
@@ -96,6 +102,9 @@ final class Request
         return $this->ip;
     }
 
+    /**
+     * Valor d'una capçalera (insensible a majúscules) o null.
+     */
     public function header(string $nom): ?string
     {
         return $this->headers[strtolower($nom)] ?? null;
@@ -107,6 +116,9 @@ final class Request
         return $this->query;
     }
 
+    /**
+     * Paràmetre de la query string o $defecte.
+     */
     public function queryParam(string $clau, mixed $defecte = null): mixed
     {
         return $this->query[$clau] ?? $defecte;

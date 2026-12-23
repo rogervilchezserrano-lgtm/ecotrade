@@ -18,6 +18,9 @@ final class Response
     ) {
     }
 
+    /**
+     * Resposta d'èxit { ok: true, data }.
+     */
     public static function ok(mixed $data = null, int $status = 200): self
     {
         return new self($status, ['ok' => true, 'data' => $data]);
@@ -35,6 +38,9 @@ final class Response
         return new self($status, $payload);
     }
 
+    /**
+     * Codi HTTP.
+     */
     public function status(): int
     {
         return $this->status;
@@ -50,6 +56,9 @@ final class Response
         return $this->payload;
     }
 
+    /**
+     * Envia capçaleres i cos JSON (sense memòria cau, amb CSP restrictiva).
+     */
     public function send(): void
     {
         if (!headers_sent()) {

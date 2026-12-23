@@ -126,6 +126,9 @@ final class AuthService
         return $usuari;
     }
 
+    /**
+     * Tanca la sessió.
+     */
     public function logout(): void
     {
         $this->session->destruir();

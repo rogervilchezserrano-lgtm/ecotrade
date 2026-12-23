@@ -23,12 +23,18 @@ final class MySQLIntentDAO implements IntentDAOInterface
         return $this->pdo ?? Database::connexio();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function registrar(string $tipus, string $clau, int $ara): void
     {
         $st = $this->pdo()->prepare('INSERT INTO intents_login (tipus, clau, creat_a) VALUES (:tipus, :clau, :ara)');
         $st->execute([':tipus' => $tipus, ':clau' => $clau, ':ara' => date(self::FORMAT, $ara)]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function comptar(string $tipus, string $clau, int $desde): int
     {
         $st = $this->pdo()->prepare(
@@ -38,6 +44,9 @@ final class MySQLIntentDAO implements IntentDAOInterface
         return Resultat::enter($st);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function mesAntic(string $tipus, string $clau, int $desde): ?int
     {
         $st = $this->pdo()->prepare(
@@ -52,12 +61,18 @@ final class MySQLIntentDAO implements IntentDAOInterface
         return $t === false ? null : $t;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function esborrar(string $tipus, string $clau): void
     {
         $st = $this->pdo()->prepare('DELETE FROM intents_login WHERE tipus = :tipus AND clau = :clau');
         $st->execute([':tipus' => $tipus, ':clau' => $clau]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function purgar(int $abans): void
     {
         $st = $this->pdo()->prepare('DELETE FROM intents_login WHERE creat_a < :abans');

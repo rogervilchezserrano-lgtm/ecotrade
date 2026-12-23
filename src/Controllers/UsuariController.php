@@ -9,6 +9,9 @@ use EcoTrade\Core\Response;
 use EcoTrade\Services\AuthService;
 use EcoTrade\Services\UsuariService;
 
+/**
+ * Endpoints de perfil (dades, contrasenya, baixa) i d'administració de persones.
+ */
 final class UsuariController extends BaseController
 {
     public function __construct(

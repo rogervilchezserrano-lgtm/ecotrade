@@ -35,6 +35,9 @@ final class Sanitizer
         return trim($s);
     }
 
+    /**
+     * Email normalitzat: sense espais i en minúscules (no el valida; ho fa el Validator).
+     */
     public static function email(mixed $valor): string
     {
         if (!is_scalar($valor)) {

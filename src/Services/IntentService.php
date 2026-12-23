@@ -58,6 +58,9 @@ final class IntentService
         );
     }
 
+    /**
+     * Registra un intent fallit i purga els registres més antics que la retenció.
+     */
     public function fallada(string $tipus, string $valor): void
     {
         $ara = ($this->rellotge)();
@@ -65,6 +68,9 @@ final class IntentService
         $this->dao->purgar($ara - self::RETENCIO_SEGONS);
     }
 
+    /**
+     * Esborra els intents de la clau (després d'un accés correcte).
+     */
     public function neteja(string $tipus, string $valor): void
     {
         $this->dao->esborrar($tipus, self::clau($valor));

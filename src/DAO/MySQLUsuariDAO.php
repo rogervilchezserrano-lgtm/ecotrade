@@ -9,6 +9,9 @@ use EcoTrade\Models\Usuari;
 use PDO;
 use PDOException;
 
+/**
+ * DAO de persones usuàries sobre MySQL (mai no es retorna el hash fora del model).
+ */
 final class MySQLUsuariDAO implements UsuariDAOInterface
 {
     public function __construct(private readonly ?PDO $pdo = null)
@@ -20,6 +23,9 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
         return $this->pdo ?? Database::connexio();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function trobarPerId(int $id): ?Usuari
     {
         $st = $this->pdo()->prepare(
@@ -31,6 +37,9 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
         return is_array($fila) ? Usuari::desDeFila($fila) : null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function bloquejar(int $id): bool
     {
         $st = $this->pdo()->prepare('SELECT id_usuari FROM usuaris WHERE id_usuari = :id FOR UPDATE');
@@ -38,18 +47,27 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
         return $st->fetchColumn() !== false;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function actualitzarPerfil(int $id, string $nom, string $cognoms): void
     {
         $st = $this->pdo()->prepare('UPDATE usuaris SET nom = :nom, cognoms = :cognoms WHERE id_usuari = :id');
         $st->execute([':nom' => $nom, ':cognoms' => $cognoms, ':id' => $id]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function actualitzarContrasenya(int $id, string $passwordHash): void
     {
         $st = $this->pdo()->prepare('UPDATE usuaris SET password_hash = :hash WHERE id_usuari = :id');
         $st->execute([':hash' => $passwordHash, ':id' => $id]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function canviarActiu(int $id, bool $actiu): void
     {
         $st = $this->pdo()->prepare('UPDATE usuaris SET actiu = :actiu WHERE id_usuari = :id');
@@ -58,6 +76,9 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
         $st->execute();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function llistarAmbRecomptes(?string $q): array
     {
         $where = '1 = 1';
@@ -79,6 +100,9 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
         return Resultat::files($st);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function enTransaccio(callable $tasca): mixed
     {
         $pdo = $this->pdo();
@@ -95,6 +119,9 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function trobarPerEmail(string $email): ?Usuari
     {
         $st = $this->pdo()->prepare(
@@ -106,6 +133,9 @@ final class MySQLUsuariDAO implements UsuariDAOInterface
         return is_array($fila) ? Usuari::desDeFila($fila) : null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function crear(string $nom, string $cognoms, string $email, string $passwordHash, string $rol = 'usuari'): int
     {
         try {

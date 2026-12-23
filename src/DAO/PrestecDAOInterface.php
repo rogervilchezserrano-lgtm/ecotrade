@@ -20,6 +20,9 @@ interface PrestecDAOInterface
      */
     public function llistar(array $filtres, string $avui): array;
 
+    /**
+     * Préstec per id (amb JOIN de recurs, categoria i persones); $avui serveix per calcular «retardat».
+     */
     public function trobarPerId(int $id, string $avui): ?Prestec;
 
     /** Igual, pero bloqueja nomes la fila del prestec (FOR UPDATE). Nomes dins enTransaccio(). */
@@ -34,12 +37,24 @@ interface PrestecDAOInterface
     /** Nombre de prestecs actius dels recursos d'una persona (com a propietaria). */
     public function comptarActiusDelPropietari(int $idPropietari): int;
 
+    /**
+     * Crea un préstec actiu i en retorna l'id.
+     */
     public function crear(int $idRecurs, int $idSollicitant, string $dataInici, string $dataRetornPrev): int;
 
+    /**
+     * Marca el préstec com a retornat amb la data real.
+     */
     public function marcarRetornat(int $id, string $dataRetornReal): void;
 
+    /**
+     * Cert si el recurs té qualsevol préstec (actiu o retornat).
+     */
     public function teHistorial(int $idRecurs): bool;
 
+    /**
+     * Cert si el recurs té un préstec actiu.
+     */
     public function teActiu(int $idRecurs): bool;
 
     /**

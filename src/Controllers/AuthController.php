@@ -9,6 +9,9 @@ use EcoTrade\Core\Request;
 use EcoTrade\Core\Response;
 use EcoTrade\Services\AuthService;
 
+/**
+ * Endpoints d'autenticació: csrf, register, login, logout i me. Només rep la Request i crida AuthService.
+ */
 final class AuthController
 {
     public function __construct(

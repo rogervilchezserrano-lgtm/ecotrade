@@ -13,12 +13,18 @@ final class Config
     private static ?array $dades = null;
     private static string $arrel = '';
 
+    /**
+     * Carrega config/config.php (si existeix) i hi aplica les variables d'entorn ECOTRADE_DB_*.
+     */
     public static function init(string $arrel): void
     {
         self::$arrel = rtrim($arrel, '/\\');
         self::$dades = null;
     }
 
+    /**
+     * Arrel del projecte indicada a init() (on hi ha src/ i config/).
+     */
     public static function arrel(): string
     {
         return self::$arrel;
@@ -71,6 +77,9 @@ final class Config
         return $dades;
     }
 
+    /**
+     * Valor de configuració per clau (admet punts: "db.host"), o $defecte si no existeix.
+     */
     public static function get(string $clau, mixed $defecte = null): mixed
     {
         $valor = self::all();

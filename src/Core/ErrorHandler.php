@@ -14,6 +14,9 @@ use Throwable;
  */
 final class ErrorHandler
 {
+    /**
+     * Instal·la els handlers globals i desactiva display_errors.
+     */
     public static function registrar(): void
     {
         header_remove('X-Powered-By');
@@ -39,6 +42,9 @@ final class ErrorHandler
         });
     }
 
+    /**
+     * Converteix qualsevol excepció en una resposta JSON amable i en registra el detall al log.
+     */
     public static function gestionar(Throwable $e): void
     {
         if ($e instanceof HttpException) {

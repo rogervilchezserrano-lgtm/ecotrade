@@ -9,6 +9,9 @@ use EcoTrade\Models\Categoria;
 use PDO;
 use PDOException;
 
+/**
+ * DAO de categories sobre MySQL (PDO i sentències preparades).
+ */
 final class MySQLCategoriaDAO implements CategoriaDAOInterface
 {
     public function __construct(private readonly ?PDO $pdo = null)
@@ -20,6 +23,9 @@ final class MySQLCategoriaDAO implements CategoriaDAOInterface
         return $this->pdo ?? Database::connexio();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function llistar(): array
     {
         $st = $this->pdo()->prepare(
@@ -31,6 +37,9 @@ final class MySQLCategoriaDAO implements CategoriaDAOInterface
         return array_map(static fn (array $f): Categoria => Categoria::desDeFila($f), Resultat::files($st));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function trobarPerId(int $id): ?Categoria
     {
         $st = $this->pdo()->prepare('SELECT id_categoria, nom, descripcio FROM categories WHERE id_categoria = :id');
@@ -39,6 +48,9 @@ final class MySQLCategoriaDAO implements CategoriaDAOInterface
         return is_array($fila) ? Categoria::desDeFila($fila) : null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function crear(string $nom, ?string $descripcio): int
     {
         try {
@@ -50,6 +62,9 @@ final class MySQLCategoriaDAO implements CategoriaDAOInterface
         return (int) $this->pdo()->lastInsertId();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function actualitzar(int $id, string $nom, ?string $descripcio): void
     {
         try {
@@ -60,6 +75,9 @@ final class MySQLCategoriaDAO implements CategoriaDAOInterface
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function eliminar(int $id): void
     {
         try {
@@ -70,6 +88,9 @@ final class MySQLCategoriaDAO implements CategoriaDAOInterface
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function comptarRecursos(int $id): int
     {
         $st = $this->pdo()->prepare('SELECT COUNT(*) FROM recursos WHERE id_categoria = :id');
