@@ -25,4 +25,3 @@ export function badgePrestec(estat) {
     return el('span', { class: `badge badge-estat ${info.classe}`, text: info.text });
 }
 
-export const etiquetaEstat = (estat) => (ESTATS[estat] ?? { text: String(estat ?? '') }).text;
