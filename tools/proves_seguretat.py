@@ -273,6 +273,18 @@ def main() -> int:
         ctx.close()
 
         if not PROD:
+            # Contrasenya actual del perfil: compte de Pau (del seed), no afecta Laura ni Marc.
+            ctx, pg = obrir(br)
+            _, _, tk = login(pg, "pau@ecotrade.cat")
+            nova = {"contrasenya_nova": "Nova-clau-123", "contrasenya_confirmacio": "Nova-clau-123"}
+            codis = [ap(pg, "PUT", "usuaris/me/contrasenya", {"contrasenya_actual": "mala", **nova}, tk)[0] for _ in range(5)]
+            st, d, _ = ap(pg, "PUT", "usuaris/me/contrasenya", {"contrasenya_actual": CLAU_DEMO, **nova}, tk)
+            registre("Perfil: 5 contrasenyes actuals errones bloquegen el canvi de contrasenya", "422 x5, despres 429", f"{codis} i {st}", codis == [422] * 5 and st == 429)
+            st, d, _ = ap(pg, "DELETE", "usuaris/me", {"contrasenya": CLAU_DEMO}, tk)
+            registre("Perfil: el mateix comptador bloqueja la baixa de compte", "429", str(st), st == 429)
+            ctx.close()
+
+        if not PROD:
             # IP: 20 fallades amb emails diferents. Nomes en local (en produccio bloquejaria la IP de qui prova).
             ctx, pg = obrir(br)
             t = csrf(pg)
