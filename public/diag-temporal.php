@@ -18,5 +18,8 @@ try {
     if ($e instanceof \PDOException) {
         echo ' codi=', (string) ($e->errorInfo[1] ?? $e->getCode());
     }
+    if (!($e instanceof \PDOException)) {
+        echo ' msg=', $e->getMessage();
+    }
     echo "\n";
 }
