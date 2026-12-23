@@ -243,9 +243,10 @@ def main() -> int:
         st, d, hd = ap(pg, "GET", "health")
         for h in ("content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy"):
             registre(f"Capcalera {h}", "present", "present" if h in hd else "ABSENT", h in hd)
-        resp = pg.goto(BASE + "/")
+        # Amb un parametre nou per saltar-se la memoria cau del navegador (una resposta revalidada no porta totes les capcaleres).
+        resp = pg.goto(BASE + "/?cap=1")
         if PROD:  # la primera carrega pot ser el desafiament anti-bots (sense les capcaleres de l'aplicacio)
-            resp = pg.goto(BASE + "/")
+            resp = pg.goto(BASE + "/?cap=2")
         hd2 = resp.all_headers()
         for h in ("content-security-policy", "x-frame-options", "x-content-type-options"):
             registre(f"Capcalera {h} a la SPA (index.html)", "present", "present" if h in hd2 else "ABSENT", h in hd2)
