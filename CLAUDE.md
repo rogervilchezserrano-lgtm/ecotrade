@@ -196,7 +196,7 @@ Feedback del profesor sobre los prototipos: faltaban la pantalla de login, la ve
 | 4 | Perfil/baja, panel admin, pulido de usabilidad y accesibilidad | Completada |
 | 5 | PHPUnit, PHPStan, CI con GitHub Actions | Completada |
 | 6 | Despliegue en InfinityFree + deploy automático por FTP | Completada |
-| 7 | README, Gantt, pruebas de seguridad (SQLi/XSS/CSRF), revisión final | Pendiente |
+| 7 | README, Gantt, pruebas de seguridad (SQLi/XSS/CSRF), revisión final | Completada |
 | 8 | (Opcional) Login con Google OAuth | Pendiente |
 
 ### Notas de las fases completadas
@@ -253,6 +253,13 @@ Feedback del profesor sobre los prototipos: faltaban la pantalla de login, la ve
 - Verificado con Playwright headless (capturas en `docs/captures/produccio/`): portada, `api/health` con BBDD ok, login, catálogo, préstamo (POST) y devolución (PUT por override), móvil, cookie de sesión `Secure; HttpOnly; SameSite=Lax`, `/src/`, `/config/`, `config.php`, `composer.json` y el fichero de estado de FTP dan 403, `/database/` y `/tests/` 404. `curl` no sirve contra el anti-bots.
 - Pendiente / a tener en cuenta: las pruebas dejaron 2 préstamos extra ya devueltos del Trepant (ids 8 y 9 de `prestecs`); para dejar la demo como el seed: `DELETE FROM prestecs WHERE id_prestec > 7;` en phpMyAdmin. Sigue sin haber límite de intentos en perfil/baja ni por IP en login. El fichero vacío "files for your website should be uploaded here!" de InfinityFree sigue en la raíz del FTP (inofensivo). Cambiar la contraseña de InfinityFree (pasó por el chat de esta sesión) y actualizar los dos secrets.
 
+
+**Fase 7 (completada)**
+- Hecho: límite de intentos persistente (`IntentService` + `IntentDAOInterface`/`MySQLIntentDAO`, tabla `intents_login`): login 5 fallos/5 min por email y 20 por IP, contraseña del perfil 5 fallos/5 min por persona (cambio de contraseña y baja comparten contador); claves SHA-256, purga a la hora, un login correcto limpia el email pero no la IP. Auditoría OWASP con fixes (CSP en respuestas JSON, HSTS, Permissions-Policy, navbar plegable bajo 992 px), PHPDoc en `src/`, código muerto fuera, README final en catalán (Gantt, Canvis respecte a la Fase I, ampliaciones), `docs/seguretat.md` (auditoría y pruebas de ataque local y producción, con capturas en `docs/captures/seguretat/`) y `docs/material-informe.md` (preguntas 1 a 7 del enunciado, con rutas y líneas).
+- Decisiones: `REMOTE_ADDR` es la IP pública real del cliente en InfinityFree (comprobado con un diagnóstico temporal ya retirado), así que el límite por IP está activo; no se usa `X-Forwarded-For` (falsificable). Los tests de integración hacen rollback (tabla de intentos incluida) y los E2E reinstalan la BBDD antes de cada test, así el límite no bloquea la suite.
+- Procedimiento nuevo: todo cambio de esquema va en `database/migracions/NNN-*.sql` (solo `CREATE TABLE IF NOT EXISTS`/cambios idempotentes, versionado) y en `schema.sql`; la migración se importa en el phpMyAdmin de InfinityFree ANTES de mergear, porque el deploy no toca datos. La 001 ya está importada en producción.
+- Herramienta: `python tools/proves_seguretat.py <url> [prod]` (Playwright; en prod no bloquea Laura ni Marc, usa emails inexistentes). Cuidado: sus pruebas de fuerza bruta dejan 5 fallos de la IP de quien la ejecuta durante 5 minutos, no repetirla antes de ese tiempo.
+- Pendiente / a tener en cuenta: riesgos residuales aceptados en `docs/seguretat.md` (comptes demo con contraseña pública, bloqueo por email como DoS, registro sin límite, sin log de auditoría). La Release `v1.0.0` y el ZIP de entrega se generan a partir de `main` (ZIP fuera del repo con `git archive`). Fase 8 (Google OAuth) sigue opcional y sin empezar.
 
 ## 13. Skills del proyecto
 

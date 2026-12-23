@@ -122,7 +122,94 @@ Cinc errades seguides i el sisè intent rep «Massa intents fallits».
 
 ## 5. Proves d'atac en producció
 
-PRODUCCIO_PENDENT
+Dia: 23/12/2026, sobre https://ecotrade.ifree.page amb el codi del commit desplegat de la Fase 7. Resultat de `python tools/proves_seguretat.py https://ecotrade.ifree.page prod`: **67 proves superades de 67**.
+
+Precaucions per no embrutar les dades ni bloquejar comptes:
+
+- Les proves de força bruta usen un email inexistent (`atac-forca-bruta@exemple.invalid`); el compte de Laura i el de Marc no reben cap errada. Les proves de bloqueig per IP i del perfil només es fan en local.
+- El recurs de prova (amb `<script>` i `<img onerror>` al títol i la descripció) el crea Laura i s'esborra al final (esborrat físic: no deixa rastre). El préstec 2 del seed no es modifica (la prova espera 403).
+- Les accions d'escriptura no es repeteixen sobre dades reals i el compte de Laura queda amb la sessió tancada.
+- La migració de `intents_login` es va importar a mà abans de desplegar.
+
+| Prova | Esperat | Obtingut | Resultat |
+|---|---|---|---|
+| SQLi login: email classic | 401 Credencials incorrectes, sense sessio | 401 Credencials incorrectes. | OK |
+| SQLi login: email amb UNION | 401 Credencials incorrectes, sense sessio | 401 Credencials incorrectes. | OK |
+| SQLi login: contrasenya | 401 Credencials incorrectes, sense sessio | 401 Credencials incorrectes. | OK |
+| SQLi login: no s'obre sessio | me = null | None | OK |
+| Login de demo (Laura) | 200 | 200 | OK |
+| Fixacio de sessio: l'identificador canvia en iniciar sessio | ID diferent | diferent | OK |
+| Cookie de sessio: HttpOnly i SameSite=Lax | httpOnly, Lax | httpOnly=True, sameSite=Lax | OK |
+| Cookie de sessio: Secure en HTTPS | secure=True | secure=True | OK |
+| document.cookie no veu la cookie de sessio | no apareix | no apareix | OK |
+| SQLi a la cerca: ' OR 1=1 -- | 200, 0 resultats, cap dada filtrada | 200, total=0 | OK |
+| SQLi a la cerca: UNION SELECT usuaris | 200, 0 resultats, cap dada filtrada | 200, total=0 | OK |
+| SQLi a la cerca: sentencia apilada | 200, 0 resultats, cap dada filtrada | 200, total=0 | OK |
+| Les taules continuen intactes despres de la sentencia apilada | total=16 | total=16 | OK |
+| LIKE: el comodi % es tracta com a text literal | 0 resultats | total=0 | OK |
+| SQLi al filtre categoria (1 OR 1=1) | 422 | 422 | OK |
+| SQLi al filtre estat | 422 | 422 | OK |
+| SQLi a l'id de la ruta (1 OR 1=1) | 404 | 404 | OK |
+| SQLi a l'id de la ruta (1') | 404 | 404 | OK |
+| XSS emmagatzemat: crear recurs amb <script> i <img onerror> | 201 | 201 | OK |
+| XSS emmagatzemat: el servidor treu les etiquetes (Sanitizer) | sense '<' al titol ni a la descripcio | titol='window.__xss=1Prova XSS' | OK |
+| XSS emmagatzemat: el detall mostra el titol com a text (sense <script>) | h1 = 'window.__xss=1Prova XSS' | h1='window.__xss=1Prova XSS' | OK |
+| XSS emmagatzemat: no s'executa al cataleg ni al detall | recurs visible, window.__xss no existeix, cap dialog | visible=True, __xss=None, dialogs=0 | OK |
+| XSS: atributs injectats al titol no creen cap atribut al DOM | 0 elements amb onmouseover | 0 | OK |
+| XSS reflectit: <img onerror> a ?q= del hash | 0 imatges injectades, el cercador mostra el text literal, __xss no definit | 0 imatges, cercador='<img src=x onerror=window.__xss=2>', __xss=None | OK |
+| XSS reflectit: ruta inexistent amb <script> | vista 404, __xss no definit | h1='Pàgina no trobada' | OK |
+| CSRF: POST amb sessio i sense X-CSRF-Token | 403 | 403 | OK |
+| CSRF: POST amb un token incorrecte | 403 | 403 | OK |
+| CSRF: DELETE (override) sense token | 403 | 403 | OK |
+| CSRF: baixa de compte sense token (no es dona de baixa) | 403 | 403 | OK |
+| CSRF: la sessio de Laura continua activa i intacta | me = Laura | Laura | OK |
+| IDOR: editar un recurs d'una altra persona (17, de Marc) | 403 | 403 | OK |
+| IDOR: eliminar un recurs d'una altra persona | 403 | 403 | OK |
+| Prestec d'un recurs inexistent | 404 o 422 | 404 | OK |
+| IDOR: tornar un prestec on Laura no participa (prestec 2) | 403 | 403 | OK |
+| Autoritzacio: llistar persones (admin) com a persona normal | 403 | 403 | OK |
+| Autoritzacio: crear categoria (admin) com a persona normal | 403 | 403 | OK |
+| Autoritzacio: desactivar una persona (admin) com a persona normal | 403 | 403 | OK |
+| Autoritzacio: eliminar una categoria (admin) com a persona normal | 403 | 403 | OK |
+| Dades sensibles: cap password_hash ni email d'altres al cataleg | no apareixen | no apareixen | OK |
+| Dades sensibles: /auth/me no inclou password_hash | no apareix | no apareix | OK |
+| JSON mal format | 400 | 400 | OK |
+| Tipus incorrectes als camps | 422 amb errors per camp | 422 ['descripcio', 'id_categoria', 'titol'] | OK |
+| Camps massa llargs | 422 | 422 | OK |
+| Ruta inexistent: JSON generic, sense traça | 404 JSON | 404 {"ok": false, "error": "Recurs no trobat."} | OK |
+| X-HTTP-Method-Override es ignora en un GET | 200 (no s'esborra) | 200 | OK |
+| Capcalera content-security-policy | present | present | OK |
+| Capcalera x-frame-options | present | present | OK |
+| Capcalera x-content-type-options | present | present | OK |
+| Capcalera referrer-policy | present | present | OK |
+| Capcalera content-security-policy a la SPA (index.html) | present | present | OK |
+| Capcalera x-frame-options a la SPA (index.html) | present | present | OK |
+| Capcalera x-content-type-options a la SPA (index.html) | present | present | OK |
+| Capcalera strict-transport-security | present | present | OK |
+| Neteja: el recurs de prova s'elimina (esborrat fisic) | 200 | 200 eliminat | OK |
+| Logout: la cookie antiga ja no obre sessio | me = null | None | OK |
+| Ruta protegida /src/autoload.php | 403 o 404 | 403 | OK |
+| Ruta protegida /src/ | 403 o 404 | 403 | OK |
+| Ruta protegida /config/config.php | 403 o 404 | 403 | OK |
+| Ruta protegida /config/ | 403 o 404 | 403 | OK |
+| Ruta protegida /composer.json | 403 o 404 | 403 | OK |
+| Ruta protegida /.ftp-deploy-sync-state.json | 403 o 404 | 403 | OK |
+| Ruta protegida /database/schema.sql | 403 o 404 | 404 | OK |
+| Ruta protegida /database/migracions/001-intents-login.sql | 403 o 404 | 404 | OK |
+| Ruta protegida /tests/ | 403 o 404 | 404 | OK |
+| Ruta protegida /README.md | 403 o 404 | 403 | OK |
+| Forca bruta: 5 fallades i el 6e intent queda bloquejat | 401 x5, despres 429 | 401 401 401 401 401 429 | OK |
+| Forca bruta: esborrar la cookie no reinicia el limit | 429 | 429 Massa intents fallits. Torna-ho a provar d'aquí a 5 minuts. | OK |
+
+Rutes protegides comprovades (incloses a la taula): `/src/`, `/config/`, `/composer.json`, `/.ftp-deploy-sync-state.json`, `/database/` i `/tests/` donen 403 o 404; la cookie de sessió surt amb `Secure`, `HttpOnly` i `SameSite=Lax`, i les capçaleres CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options` i `Referrer-Policy` són presents.
+
+Nota sobre el límit per IP: amb un fitxer de diagnòstic temporal (desplegat i retirat el mateix dia) es va comprovar que PHP rep a `REMOTE_ADDR` l'adreça pública real del client i no la d'un proxy compartit; per això el límit per IP continua actiu.
+
+Captures de producció:
+
+| | |
+|---|---|
+| ![XSS emmagatzemat al detall (producció)](captures/seguretat/prod-xss-detall.png) | ![XSS emmagatzemat al catàleg (producció)](captures/seguretat/prod-xss-cataleg.png) |
 
 ## 6. Riscos residuals acceptats
 
