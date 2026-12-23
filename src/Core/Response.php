@@ -58,6 +58,8 @@ final class Response
             header('Cache-Control: no-store');
             header('X-Content-Type-Options: nosniff');
             header('X-Frame-Options: DENY');
+            // Una resposta JSON no ha de carregar ni executar res: CSP minima per si algu l'obre com a document.
+            header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
             header('Referrer-Policy: strict-origin-when-cross-origin');
         }
         echo json_encode($this->payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
