@@ -38,6 +38,9 @@ final class Usuari
         );
     }
 
+    /**
+     * Cert si la persona té el rol admin.
+     */
     public function esAdmin(): bool
     {
         return $this->rol === 'admin';

@@ -19,6 +19,11 @@ final class Database
     {
     }
 
+    /**
+     * Connexió PDO única (Singleton) amb sentències preparades reals i excepcions.
+     *
+     * @throws HttpException 503 si la BBDD no respon (el detall només va al log)
+     */
     public static function connexio(): PDO
     {
         if (self::$connexio === null) {

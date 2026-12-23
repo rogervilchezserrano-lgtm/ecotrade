@@ -8,6 +8,9 @@ use EcoTrade\Core\Database;
 use EcoTrade\Core\Request;
 use EcoTrade\Core\Response;
 
+/**
+ * Comprovació d'estat del servei i de la BBDD (api/health).
+ */
 final class HealthController
 {
     /**

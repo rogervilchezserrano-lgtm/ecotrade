@@ -34,7 +34,7 @@ export function pintarNavbar() {
         dreta.append(item('El meu perfil', '/perfil'));
 
         const li = document.createElement('li');
-        li.className = 'nav-item ms-md-2';
+        li.className = 'nav-item ms-lg-2';
         const boto = document.createElement('button');
         boto.type = 'button';
         boto.className = 'btn btn-outline-light btn-sm mt-1 mt-md-0';

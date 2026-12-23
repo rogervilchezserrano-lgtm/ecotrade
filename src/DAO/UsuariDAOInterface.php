@@ -6,8 +6,14 @@ namespace EcoTrade\DAO;
 
 use EcoTrade\Models\Usuari;
 
+/**
+ * Contracte de persistència de persones usuàries.
+ */
 interface UsuariDAOInterface
 {
+    /**
+     * Persona per id, o null.
+     */
     public function trobarPerId(int $id): ?Usuari;
 
     /** Bloqueja la fila de la persona (FOR UPDATE) per serialitzar-ne els prestecs. Nomes dins una transaccio. */
@@ -16,6 +22,9 @@ interface UsuariDAOInterface
     /** Actualitza nom i cognoms. */
     public function actualitzarPerfil(int $id, string $nom, string $cognoms): void;
 
+    /**
+     * Desa un nou hash de contrasenya.
+     */
     public function actualitzarContrasenya(int $id, string $passwordHash): void;
 
     /** Activa o desactiva el compte (no esborra res). */
@@ -38,6 +47,9 @@ interface UsuariDAOInterface
      */
     public function enTransaccio(callable $tasca): mixed;
 
+    /**
+     * Persona per email (ja normalitzat), o null.
+     */
     public function trobarPerEmail(string $email): ?Usuari;
 
     /**

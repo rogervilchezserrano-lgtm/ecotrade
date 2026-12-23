@@ -29,7 +29,8 @@ final class UsuariService
         private readonly UsuariDAOInterface $usuaris,
         private readonly RecursDAOInterface $recursos,
         private readonly PrestecDAOInterface $prestecs,
-        private readonly AuthService $auth
+        private readonly AuthService $auth,
+        private readonly IntentService $intents
     ) {
     }
 
@@ -182,10 +183,14 @@ final class UsuariService
 
     private function comprovarContrasenya(Usuari $usuari, string $contrasenya, string $camp): void
     {
+        // Limit persistent: demanar la contrasenya actual no es pot fer servir per provar-ne moltes.
+        $this->intents->comprovar(IntentService::CONTRASENYA, (string) $usuari->id);
         $fresc = $this->usuaris->trobarPerId($usuari->id);
         if ($fresc === null || !password_verify($contrasenya, $fresc->passwordHash)) {
+            $this->intents->fallada(IntentService::CONTRASENYA, (string) $usuari->id);
             throw new HttpException(422, 'La contrasenya no és correcta.', [$camp => 'La contrasenya no és correcta.']);
         }
+        $this->intents->neteja(IntentService::CONTRASENYA, (string) $usuari->id);
     }
 
     private function recarregar(int $id): Usuari

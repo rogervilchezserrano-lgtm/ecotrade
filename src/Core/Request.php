@@ -23,10 +23,14 @@ final class Request
         private readonly array $query,
         private readonly array $headers,
         private readonly ?array $json,
-        private readonly bool $jsonInvalid = false
+        private readonly bool $jsonInvalid = false,
+        private readonly string $ip = ''
     ) {
     }
 
+    /**
+     * Construeix la petició a partir de $_SERVER, $_GET i el cos JSON (aplica X-HTTP-Method-Override).
+     */
     public static function fromGlobals(): self
     {
         $headers = [];
@@ -75,9 +79,12 @@ final class Request
 
         /** @var array<string, mixed> $query */
         $query = $_GET;
-        return new self($metode, $path, $query, $headers, $json, $invalid);
+        return new self($metode, $path, $query, $headers, $json, $invalid, Fila::text($_SERVER, 'REMOTE_ADDR'));
     }
 
+    /**
+     * Mètode HTTP efectiu (ja amb l'override aplicat).
+     */
     public function method(): string
     {
         return $this->method;
@@ -89,6 +96,15 @@ final class Request
         return $this->path;
     }
 
+    /** Adreca IP del client segons el servidor (REMOTE_ADDR); buida si no es coneix. No es fia de X-Forwarded-For. */
+    public function ip(): string
+    {
+        return $this->ip;
+    }
+
+    /**
+     * Valor d'una capçalera (insensible a majúscules) o null.
+     */
     public function header(string $nom): ?string
     {
         return $this->headers[strtolower($nom)] ?? null;
@@ -100,6 +116,9 @@ final class Request
         return $this->query;
     }
 
+    /**
+     * Paràmetre de la query string o $defecte.
+     */
     public function queryParam(string $clau, mixed $defecte = null): mixed
     {
         return $this->query[$clau] ?? $defecte;

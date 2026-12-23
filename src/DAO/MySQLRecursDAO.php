@@ -10,6 +10,9 @@ use PDO;
 use PDOException;
 use Throwable;
 
+/**
+ * DAO de recursos sobre MySQL: catàleg amb filtres, bloquejos i baixa lògica.
+ */
 final class MySQLRecursDAO implements RecursDAOInterface
 {
     private const SELECT = 'SELECT r.id_recurs, r.titol, r.descripcio, r.estat, r.data_publicacio,
@@ -28,6 +31,9 @@ final class MySQLRecursDAO implements RecursDAOInterface
         return $this->pdo ?? Database::connexio();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function llistar(array $filtres, int $limit, int $offset): array
     {
         [$where, $params] = $this->condicions($filtres);
@@ -43,6 +49,9 @@ final class MySQLRecursDAO implements RecursDAOInterface
         return array_map(static fn (array $f): Recurs => Recurs::desDeFila($f), Resultat::files($st));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function comptar(array $filtres): int
     {
         [$where, $params] = $this->condicions($filtres);
@@ -92,11 +101,17 @@ final class MySQLRecursDAO implements RecursDAOInterface
         return array_map(static fn (array $f): Recurs => Recurs::desDeFila($f), Resultat::files($st));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function trobarPerId(int $id): ?Recurs
     {
         return $this->trobar($id, false);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function bloquejarPerId(int $id): ?Recurs
     {
         return $this->trobar($id, true);
@@ -119,6 +134,9 @@ final class MySQLRecursDAO implements RecursDAOInterface
         return is_array($fila) ? Recurs::desDeFila($fila) : null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function crear(string $titol, string $descripcio, int $idCategoria, int $idPropietari, string $estat): int
     {
         $st = $this->pdo()->prepare(
@@ -135,6 +153,9 @@ final class MySQLRecursDAO implements RecursDAOInterface
         return (int) $this->pdo()->lastInsertId();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function actualitzar(int $id, string $titol, string $descripcio, int $idCategoria, string $estat): void
     {
         $st = $this->pdo()->prepare(
@@ -150,12 +171,18 @@ final class MySQLRecursDAO implements RecursDAOInterface
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function marcarBaixa(int $id): void
     {
         $st = $this->pdo()->prepare("UPDATE recursos SET estat = 'baixa' WHERE id_recurs = :id");
         $st->execute([':id' => $id]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function eliminar(int $id): void
     {
         try {
@@ -169,12 +196,18 @@ final class MySQLRecursDAO implements RecursDAOInterface
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function canviarEstat(int $id, string $estat): void
     {
         $st = $this->pdo()->prepare('UPDATE recursos SET estat = :estat WHERE id_recurs = :id');
         $st->execute([':estat' => $estat, ':id' => $id]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function bloquejarDelPropietari(int $idPropietari): void
     {
         $st = $this->pdo()->prepare('SELECT id_recurs FROM recursos WHERE id_propietari = :id FOR UPDATE');
@@ -182,6 +215,9 @@ final class MySQLRecursDAO implements RecursDAOInterface
         $st->fetchAll();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function donarDeBaixaDelPropietari(int $idPropietari): int
     {
         $st = $this->pdo()->prepare("UPDATE recursos SET estat = 'baixa' WHERE id_propietari = :id AND estat <> 'baixa'");
@@ -189,6 +225,9 @@ final class MySQLRecursDAO implements RecursDAOInterface
         return $st->rowCount();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function enTransaccio(callable $tasca): mixed
     {
         $pdo = $this->pdo();

@@ -16,6 +16,9 @@ final class Csrf
     {
     }
 
+    /**
+     * Token CSRF de la sessió; el genera la primera vegada.
+     */
     public function token(): string
     {
         $token = $this->session->get(self::CLAU);
@@ -33,6 +36,11 @@ final class Csrf
         return $this->token();
     }
 
+    /**
+     * Comprova X-CSRF-Token (hash_equals) en les peticions que no són de lectura.
+     *
+     * @throws HttpException 403 si falta o no coincideix
+     */
     public function verificar(Request $request): void
     {
         if (in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true)) {

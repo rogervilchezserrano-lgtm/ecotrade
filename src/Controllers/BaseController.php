@@ -6,6 +6,9 @@ namespace EcoTrade\Controllers;
 
 use EcoTrade\Core\HttpException;
 
+/**
+ * Utilitats comunes dels controllers (lectura de l'id de ruta).
+ */
 abstract class BaseController
 {
     /**

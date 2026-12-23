@@ -67,10 +67,6 @@ export function protegirCanvis(funcio) {
     protegida = funcio;
 }
 
-export function reintentarRuta() {
-    return resoldre();
-}
-
 async function resoldre() {
     const mia = ++generacio;
     protegida = null;

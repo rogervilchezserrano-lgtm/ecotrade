@@ -31,15 +31,27 @@ interface RecursDAOInterface
      */
     public function llistarDelPropietari(int $idPropietari): array;
 
+    /**
+     * Recurs per id (amb categoria i propietari/ària), o null.
+     */
     public function trobarPerId(int $id): ?Recurs;
 
     /** Igual que trobarPerId, pero amb SELECT ... FOR UPDATE. Nomes dins enTransaccio(). */
     public function bloquejarPerId(int $id): ?Recurs;
 
+    /**
+     * Crea un recurs i en retorna l'id.
+     */
     public function crear(string $titol, string $descripcio, int $idCategoria, int $idPropietari, string $estat): int;
 
+    /**
+     * Actualitza títol, descripció, categoria i estat.
+     */
     public function actualitzar(int $id, string $titol, string $descripcio, int $idCategoria, string $estat): void;
 
+    /**
+     * Baixa lògica: estat = 'baixa' (es conserva l'historial).
+     */
     public function marcarBaixa(int $id): void;
 
     /** DELETE fisic. @throws RestriccioException si te prestecs */

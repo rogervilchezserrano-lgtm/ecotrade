@@ -10,6 +10,9 @@ use EcoTrade\Models\Prestec;
 use EcoTrade\Services\AuthService;
 use EcoTrade\Services\PrestecService;
 
+/**
+ * Endpoints de préstecs: llistat per rol, petició i devolució.
+ */
 final class PrestecController extends BaseController
 {
     public function __construct(

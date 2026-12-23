@@ -55,6 +55,11 @@ final class CategoriaService
         return $this->obtenir($id);
     }
 
+    /**
+     * Elimina una categoria.
+     *
+     * @throws HttpException 404 si no existeix, 409 si té recursos
+     */
     public function eliminar(int $id): void
     {
         $this->obtenir($id);

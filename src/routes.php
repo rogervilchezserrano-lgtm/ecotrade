@@ -12,11 +12,13 @@ use EcoTrade\Core\Csrf;
 use EcoTrade\Core\Router;
 use EcoTrade\Core\SessionInterface;
 use EcoTrade\DAO\MySQLCategoriaDAO;
+use EcoTrade\DAO\MySQLIntentDAO;
 use EcoTrade\DAO\MySQLPrestecDAO;
 use EcoTrade\DAO\MySQLRecursDAO;
 use EcoTrade\DAO\MySQLUsuariDAO;
 use EcoTrade\Services\AuthService;
 use EcoTrade\Services\CategoriaService;
+use EcoTrade\Services\IntentService;
 use EcoTrade\Services\PrestecService;
 use EcoTrade\Services\RecursService;
 use EcoTrade\Services\UsuariService;
@@ -27,7 +29,8 @@ use EcoTrade\Services\UsuariService;
  */
 return static function (Router $router, SessionInterface $session, Csrf $csrf): AuthService {
     $usuariDao = new MySQLUsuariDAO();
-    $auth = new AuthService($usuariDao, $session);
+    $intents = new IntentService(new MySQLIntentDAO());
+    $auth = new AuthService($usuariDao, $session, $intents);
 
     $health = new HealthController();
     $router->get('health', [$health, 'index']);
@@ -61,7 +64,7 @@ return static function (Router $router, SessionInterface $session, Csrf $csrf): 
     $router->post('prestecs', [$prestecCtrl, 'crear']);
     $router->put('prestecs/{id}/retorn', [$prestecCtrl, 'retornar']);
 
-    $usuariCtrl = new UsuariController(new UsuariService($usuariDao, $recursDao, $prestecDao, $auth), $auth);
+    $usuariCtrl = new UsuariController(new UsuariService($usuariDao, $recursDao, $prestecDao, $auth, $intents), $auth);
     $router->get('usuaris', [$usuariCtrl, 'llistar']);
     $router->put('usuaris/me', [$usuariCtrl, 'actualitzarPerfil']);
     $router->put('usuaris/me/contrasenya', [$usuariCtrl, 'canviarContrasenya']);

@@ -31,6 +31,9 @@ final class Validator
         return is_string($v) ? $v : null;
     }
 
+    /**
+     * El camp no pot ser buit.
+     */
     public function requerit(string $camp, string $etiqueta): self
     {
         $v = $this->text($camp);
@@ -40,6 +43,9 @@ final class Validator
         return $this;
     }
 
+    /**
+     * Longitud en caràcters entre $min i $max (només si el camp no és buit).
+     */
     public function longitud(string $camp, string $etiqueta, int $min, int $max): self
     {
         $v = $this->text($camp);
@@ -66,6 +72,9 @@ final class Validator
         return $this;
     }
 
+    /**
+     * Format d'adreça electrònica vàlid.
+     */
     public function email(string $camp, string $etiqueta = 'El correu electrònic'): self
     {
         $v = $this->text($camp);
@@ -96,6 +105,9 @@ final class Validator
         return $this;
     }
 
+    /**
+     * El camp ha de coincidir amb un altre (p. ex. confirmació de contrasenya).
+     */
     public function iguals(string $camp, string $altre, string $missatge): self
     {
         $a = $this->text($camp);
@@ -106,6 +118,9 @@ final class Validator
         return $this;
     }
 
+    /**
+     * Cert si no hi ha cap error.
+     */
     public function ok(): bool
     {
         return $this->errors === [];
@@ -117,6 +132,11 @@ final class Validator
         return $this->errors;
     }
 
+    /**
+     * Llança 422 amb els errors per camp si n'hi ha.
+     *
+     * @throws HttpException
+     */
     public function assegurar(): void
     {
         if ($this->errors !== []) {

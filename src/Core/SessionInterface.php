@@ -9,10 +9,19 @@ namespace EcoTrade\Core;
  */
 interface SessionInterface
 {
+    /**
+     * Valor de la sessió o $defecte.
+     */
     public function get(string $clau, mixed $defecte = null): mixed;
 
+    /**
+     * Desa un valor a la sessió.
+     */
     public function set(string $clau, mixed $valor): void;
 
+    /**
+     * Esborra una clau de la sessió.
+     */
     public function remove(string $clau): void;
 
     /** Nou identificador de sessio (contra session fixation) mantenint les dades. */

@@ -13,32 +13,52 @@ final class Router
     /** @var list<array{0: string, 1: string, 2: callable}> */
     private array $rutes = [];
 
+    /**
+     * Registra una ruta; {nom} captura un segment de la URL.
+     */
     public function afegir(string $metode, string $patro, callable $gestor): void
     {
         $regex = '#^' . preg_replace('#\{[a-z_]+\}#i', '([^/]+)', $patro) . '$#';
         $this->rutes[] = [strtoupper($metode), $regex, $gestor];
     }
 
+    /**
+     * Registra una ruta GET.
+     */
     public function get(string $patro, callable $gestor): void
     {
         $this->afegir('GET', $patro, $gestor);
     }
 
+    /**
+     * Registra una ruta POST.
+     */
     public function post(string $patro, callable $gestor): void
     {
         $this->afegir('POST', $patro, $gestor);
     }
 
+    /**
+     * Registra una ruta PUT (arriba com a POST + X-HTTP-Method-Override).
+     */
     public function put(string $patro, callable $gestor): void
     {
         $this->afegir('PUT', $patro, $gestor);
     }
 
+    /**
+     * Registra una ruta DELETE (arriba com a POST + X-HTTP-Method-Override).
+     */
     public function delete(string $patro, callable $gestor): void
     {
         $this->afegir('DELETE', $patro, $gestor);
     }
 
+    /**
+     * Troba la ruta de la petició i en crida el gestor.
+     *
+     * @throws HttpException 404 si no hi ha ruta, 405 si la ruta no admet el mètode
+     */
     public function dispatch(Request $request): Response
     {
         $path = $request->path();

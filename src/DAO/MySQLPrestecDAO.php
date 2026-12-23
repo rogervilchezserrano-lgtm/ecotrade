@@ -9,6 +9,9 @@ use EcoTrade\Models\Prestec;
 use PDO;
 use Throwable;
 
+/**
+ * DAO de préstecs sobre MySQL: JOIN complet, comptatges i bloquejos FOR UPDATE.
+ */
 final class MySQLPrestecDAO implements PrestecDAOInterface
 {
     // Amb EMULATE_PREPARES = false un mateix parametre amb nom no es pot repetir: :avui_a, :avui_b...
@@ -33,6 +36,9 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return $this->pdo ?? Database::connexio();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function llistar(array $filtres, string $avui): array
     {
         $where = ['1 = 1'];
@@ -65,11 +71,17 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return array_map(static fn (array $f): Prestec => Prestec::desDeFila($f), Resultat::files($st));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function trobarPerId(int $id, string $avui): ?Prestec
     {
         return $this->trobar($id, $avui, false);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function bloquejarPerId(int $id, string $avui): ?Prestec
     {
         return $this->trobar($id, $avui, true);
@@ -91,6 +103,9 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return is_array($fila) ? Prestec::desDeFila($fila) : null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function trobarActiuDelRecurs(int $idRecurs, string $avui): ?Prestec
     {
         $st = $this->pdo()->prepare(self::SELECT . " WHERE p.id_recurs = :recurs AND p.estat = 'actiu' LIMIT 1");
@@ -99,6 +114,9 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return is_array($fila) ? Prestec::desDeFila($fila) : null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function comptarActius(int $idSollicitant): int
     {
         $st = $this->pdo()->prepare("SELECT COUNT(*) FROM prestecs WHERE id_sollicitant = :id AND estat = 'actiu'");
@@ -106,6 +124,9 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return Resultat::enter($st);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function comptarActiusDelPropietari(int $idPropietari): int
     {
         $st = $this->pdo()->prepare(
@@ -116,6 +137,9 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return Resultat::enter($st);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function crear(int $idRecurs, int $idSollicitant, string $dataInici, string $dataRetornPrev): int
     {
         $st = $this->pdo()->prepare(
@@ -131,6 +155,9 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return (int) $this->pdo()->lastInsertId();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function marcarRetornat(int $id, string $dataRetornReal): void
     {
         $st = $this->pdo()->prepare(
@@ -139,6 +166,9 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         $st->execute([':real' => $dataRetornReal, ':id' => $id]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function teHistorial(int $idRecurs): bool
     {
         $st = $this->pdo()->prepare('SELECT EXISTS(SELECT 1 FROM prestecs WHERE id_recurs = :id)');
@@ -146,6 +176,9 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return Resultat::enter($st) === 1;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function teActiu(int $idRecurs): bool
     {
         $st = $this->pdo()->prepare("SELECT EXISTS(SELECT 1 FROM prestecs WHERE id_recurs = :id AND estat = 'actiu')");
@@ -153,6 +186,9 @@ final class MySQLPrestecDAO implements PrestecDAOInterface
         return Resultat::enter($st) === 1;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function enTransaccio(callable $tasca): mixed
     {
         $pdo = $this->pdo();

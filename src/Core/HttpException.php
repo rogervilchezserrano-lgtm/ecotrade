@@ -23,6 +23,9 @@ class HttpException extends RuntimeException
         parent::__construct($message, $status, $previous);
     }
 
+    /**
+     * Codi HTTP de la resposta.
+     */
     public function getStatus(): int
     {
         return $this->status;

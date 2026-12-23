@@ -33,30 +33,45 @@ final class Session implements SessionInterface
         session_start();
     }
 
+    /**
+     * Valor de la sessió o $defecte.
+     */
     public function get(string $clau, mixed $defecte = null): mixed
     {
         $this->iniciar();
         return $_SESSION[$clau] ?? $defecte;
     }
 
+    /**
+     * Desa un valor a la sessió.
+     */
     public function set(string $clau, mixed $valor): void
     {
         $this->iniciar();
         $_SESSION[$clau] = $valor;
     }
 
+    /**
+     * Esborra una clau de la sessió.
+     */
     public function remove(string $clau): void
     {
         $this->iniciar();
         unset($_SESSION[$clau]);
     }
 
+    /**
+     * Nou identificador de sessió (contra la fixació de sessió).
+     */
     public function regenerar(): void
     {
         $this->iniciar();
         session_regenerate_id(true);
     }
 
+    /**
+     * Tanca la sessió i esborra la cookie.
+     */
     public function destruir(): void
     {
         $this->iniciar();

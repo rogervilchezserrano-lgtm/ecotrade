@@ -10,6 +10,9 @@ use EcoTrade\Models\Categoria;
 use EcoTrade\Services\AuthService;
 use EcoTrade\Services\CategoriaService;
 
+/**
+ * Endpoints de categories: llistat per a qualsevol sessió i CRUD només per a admin.
+ */
 final class CategoriaController extends BaseController
 {
     public function __construct(

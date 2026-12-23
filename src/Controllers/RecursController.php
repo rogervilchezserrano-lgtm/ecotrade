@@ -10,6 +10,9 @@ use EcoTrade\Models\Recurs;
 use EcoTrade\Services\AuthService;
 use EcoTrade\Services\RecursService;
 
+/**
+ * Endpoints de recursos: catàleg, detall, els meus i CRUD amb comprovació de propietat al Service.
+ */
 final class RecursController extends BaseController
 {
     public function __construct(

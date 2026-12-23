@@ -1,6 +1,9 @@
 // Utilitats de presentacio: escapat, alertes i spinner.
 
-/** Escapa text abans d'inserir-lo en HTML. Tot el que ve de l'API passa per aqui o per textContent. */
+/**
+ * Escapa text abans d'inserir-lo en HTML. Ara mateix tot el que ve de l'API es pinta amb textContent / el() (dom.js)
+ * i no hi ha cap innerHTML amb dades externes; aquesta funcio queda com a defensa en profunditat si algun dia en cal.
+ */
 export function escapeHtml(valor) {
     return String(valor ?? '')
         .replace(/&/g, '&amp;')

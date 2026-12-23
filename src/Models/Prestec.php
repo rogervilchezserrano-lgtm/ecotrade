@@ -58,6 +58,9 @@ final class Prestec
         );
     }
 
+    /**
+     * Cert si el préstec encara no s'ha retornat (en termini o retardat).
+     */
     public function esActiu(): bool
     {
         return $this->estat === 'actiu';
