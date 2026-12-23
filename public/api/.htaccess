@@ -1,4 +1,7 @@
-# Envia totes les peticions de /api/* al front controller
-RewriteEngine On
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^ index.php [QSA,L]
+# Totes les peticions de api/* que no son un fitxer real van al front controller.
+# (En local ho fa dev-router.php; a InfinityFree/Apache ho fa aquesta regla.)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

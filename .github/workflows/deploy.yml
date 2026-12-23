@@ -1,0 +1,87 @@
+name: Deploy
+
+# Desplega a InfinityFree (FTP) quan el CI passa a main, o a ma amb "Run workflow".
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un sol desplegament alhora; no es cancel·la un FTP a mig pujar.
+concurrency:
+  group: deploy-produccio
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Desplega a InfinityFree
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Automatic: nomes si el CI d'un push a main ha acabat en verd.
+    # Manual: nomes des de la branca main.
+    if: >-
+      (github.event_name == 'workflow_run'
+        && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.event == 'push')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # El commit exacte que ha passat el CI (no l'ultim de main, que potser ha canviat).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: PHP 8.2 (nomes per al script d'empaquetat)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Genera el paquet de produccio
+        run: php tools/empaquetar.php build/htdocs
+
+      - name: Genera config/config.php des dels secrets
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+        run: |
+          for v in DB_HOST DB_NAME DB_USER DB_PASS; do
+            if [ -z "${!v}" ]; then echo "::error::Falta el secret $v"; exit 1; fi
+          done
+          echo "::add-mask::$DB_PASS"
+          php -r '
+            $c = ["app" => ["env" => "production"], "db" => [
+              "host" => getenv("DB_HOST"), "port" => 3306, "name" => getenv("DB_NAME"),
+              "user" => getenv("DB_USER"), "pass" => getenv("DB_PASS"), "charset" => "utf8mb4"]];
+            file_put_contents("build/htdocs/config/config.php", "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($c, true) . ";\n");
+          '
+          test -s build/htdocs/config/config.php
+
+      - name: Comprova el contingut del paquet
+        run: |
+          # Res de desenvolupament ha d'arribar a produccio.
+          for p in tests docs database vendor .github .claude dev-router.php composer.json composer.lock phpunit.xml phpstan.neon README.md; do
+            if [ -e "build/htdocs/$p" ]; then echo "::error::$p no ha d'anar a produccio"; exit 1; fi
+          done
+          test -f build/htdocs/index.html
+          test -f build/htdocs/api/index.php
+          test -f build/htdocs/src/.htaccess
+          test -f build/htdocs/config/.htaccess
+          find build/htdocs -type f | sort | sed 's#^build/htdocs/##' | grep -v '^assets/' | head -100
+
+      - name: Puja per FTP a htdocs/
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          local-dir: ./build/htdocs/
+          server-dir: /htdocs/
+          log-level: standard
