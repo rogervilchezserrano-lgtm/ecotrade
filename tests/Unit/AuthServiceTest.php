@@ -230,7 +230,7 @@ final class AuthServiceTest extends TestCase
         $this->e->auth->login($p->email, Escenari::CONTRASENYA);
         $this->e->usuaris->canviarActiu($p->id, false);
 
-        $novaPeticio = new AuthService($this->e->usuaris, $this->e->sessio, fn (): int => $this->e->ara);
+        $novaPeticio = new AuthService($this->e->usuaris, $this->e->sessio, $this->e->intents);
 
         self::assertNull($novaPeticio->usuariActual());
         self::assertTrue($this->e->sessio->destruida);

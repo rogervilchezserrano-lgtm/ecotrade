@@ -23,7 +23,8 @@ final class Request
         private readonly array $query,
         private readonly array $headers,
         private readonly ?array $json,
-        private readonly bool $jsonInvalid = false
+        private readonly bool $jsonInvalid = false,
+        private readonly string $ip = ''
     ) {
     }
 
@@ -75,7 +76,7 @@ final class Request
 
         /** @var array<string, mixed> $query */
         $query = $_GET;
-        return new self($metode, $path, $query, $headers, $json, $invalid);
+        return new self($metode, $path, $query, $headers, $json, $invalid, Fila::text($_SERVER, 'REMOTE_ADDR'));
     }
 
     public function method(): string
@@ -87,6 +88,12 @@ final class Request
     public function path(): string
     {
         return $this->path;
+    }
+
+    /** Adreca IP del client segons el servidor (REMOTE_ADDR); buida si no es coneix. No es fia de X-Forwarded-For. */
+    public function ip(): string
+    {
+        return $this->ip;
     }
 
     public function header(string $nom): ?string

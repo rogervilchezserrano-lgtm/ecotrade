@@ -8,6 +8,7 @@ use EcoTrade\Models\Recurs;
 use EcoTrade\Models\Usuari;
 use EcoTrade\Services\AuthService;
 use EcoTrade\Services\CategoriaService;
+use EcoTrade\Services\IntentService;
 use EcoTrade\Services\PrestecService;
 use EcoTrade\Services\RecursService;
 use EcoTrade\Services\UsuariService;
@@ -26,6 +27,8 @@ final class Escenari
     public MemRecursDAO $recursos;
     public MemPrestecDAO $prestecs;
     public MemCategoriaDAO $categories;
+    public MemIntentDAO $intentsDao;
+    public IntentService $intents;
     public AuthService $auth;
     public RecursService $recursService;
     public PrestecService $prestecService;
@@ -46,10 +49,12 @@ final class Escenari
         $this->prestecs = new MemPrestecDAO($this->m);
         $this->categories = new MemCategoriaDAO($this->m);
         $rellotge = fn (): int => $this->ara;
-        $this->auth = new AuthService($this->usuaris, $this->sessio, $rellotge);
+        $this->intentsDao = new MemIntentDAO();
+        $this->intents = new IntentService($this->intentsDao, $rellotge);
+        $this->auth = new AuthService($this->usuaris, $this->sessio, $this->intents);
         $this->recursService = new RecursService($this->recursos, $this->categories, $this->auth, $this->prestecs, $rellotge);
         $this->prestecService = new PrestecService($this->prestecs, $this->recursos, $this->usuaris, $rellotge);
-        $this->usuariService = new UsuariService($this->usuaris, $this->recursos, $this->prestecs, $this->auth);
+        $this->usuariService = new UsuariService($this->usuaris, $this->recursos, $this->prestecs, $this->auth, $this->intents);
         $this->categoriaService = new CategoriaService($this->categories);
         $this->idCategoria = $this->categories->crear('Eines', null);
     }

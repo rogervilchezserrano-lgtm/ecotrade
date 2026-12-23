@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace EcoTrade\Tests\Integration;
 
 use EcoTrade\Core\HttpException;
+use EcoTrade\DAO\MySQLIntentDAO;
 use EcoTrade\Services\AuthService;
+use EcoTrade\Services\IntentService;
 use EcoTrade\Services\PrestecService;
 use EcoTrade\Services\RecursService;
 use EcoTrade\Services\UsuariService;
@@ -17,6 +19,8 @@ final class ServeisAmbBdTest extends BaseIntegracio
 {
     private SessioMemoria $sessio;
     private AuthService $auth;
+    private MySQLIntentDAO $intentsDao;
+    private IntentService $intents;
     private PrestecService $prestecService;
     private RecursService $recursService;
     private UsuariService $usuariService;
@@ -26,10 +30,12 @@ final class ServeisAmbBdTest extends BaseIntegracio
         parent::setUp();
         $ara = (int) strtotime($this->avui . ' 12:00:00');
         $this->sessio = new SessioMemoria();
-        $this->auth = new AuthService($this->usuaris, $this->sessio, fn (): int => $ara);
+        $this->intentsDao = new MySQLIntentDAO($this->pdo);
+        $this->intents = new IntentService($this->intentsDao, fn (): int => $ara);
+        $this->auth = new AuthService($this->usuaris, $this->sessio, $this->intents);
         $this->prestecService = new PrestecService($this->prestecs, $this->recursos, $this->usuaris, fn (): int => $ara);
         $this->recursService = new RecursService($this->recursos, $this->categories, $this->auth, $this->prestecs, fn (): int => $ara);
-        $this->usuariService = new UsuariService($this->usuaris, $this->recursos, $this->prestecs, $this->auth);
+        $this->usuariService = new UsuariService($this->usuaris, $this->recursos, $this->prestecs, $this->auth, $this->intents);
     }
 
     private function persona(int $id): \EcoTrade\Models\Usuari
@@ -148,7 +154,7 @@ final class ServeisAmbBdTest extends BaseIntegracio
     public function el_login_amb_el_seed_i_el_compte_inactiu(): void
     {
         self::assertSame(3, $this->auth->login('laura@ecotrade.cat', 'Usuari-2026')->id);
-        $altra = new AuthService($this->usuaris, new SessioMemoria());
+        $altra = new AuthService($this->usuaris, new SessioMemoria(), $this->intents);
         self::assertSame(403, $this->estatHttp(fn () => $altra->login('jordi@ecotrade.cat', 'Usuari-2026')));
         self::assertSame(401, $this->estatHttp(fn () => $altra->login('laura@ecotrade.cat', 'mala')));
     }

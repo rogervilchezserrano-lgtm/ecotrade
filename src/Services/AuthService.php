@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EcoTrade\Services;
 
-use Closure;
 use EcoTrade\Core\HttpException;
 use EcoTrade\Core\Sanitizer;
 use EcoTrade\Core\SessionInterface;
@@ -18,25 +17,18 @@ use EcoTrade\Models\Usuari;
  */
 final class AuthService
 {
-    public const MAX_INTENTS = 5;
-    public const BLOQUEIG_SEGONS = 300;
     private const CLAU_USUARI = 'usuari_id';
-    private const CLAU_INTENTS = 'login_intents';
-    private const CLAU_BLOQUEIG = 'login_bloqueig_fins';
     private const MSG_CREDENCIALS = 'Credencials incorrectes.';
 
     private static ?string $hashFals = null;
     private ?Usuari $actual = null;
     private bool $actualCarregat = false;
-    private readonly Closure $rellotge;
 
-    /** @param (callable(): int)|null $rellotge Retorna el temps actual (UNIX); injectable per als tests */
     public function __construct(
         private readonly UsuariDAOInterface $dao,
         private readonly SessionInterface $session,
-        ?callable $rellotge = null
+        private readonly IntentService $intents
     ) {
-        $this->rellotge = $rellotge !== null ? Closure::fromCallable($rellotge) : static fn (): int => time();
     }
 
     /**
@@ -84,19 +76,21 @@ final class AuthService
         return $usuari;
     }
 
-    public function login(string $email, string $contrasenya): Usuari
+    /**
+     * @param string $ip Adreca del client (buida si no es coneix: llavors nomes es limita per email)
+     * @throws HttpException 422 camps buits, 429 massa intents fallits, 401 credencials incorrectes, 403 compte desactivat
+     */
+    public function login(string $email, string $contrasenya, string $ip = ''): Usuari
     {
-        $ara = ($this->rellotge)();
-        $bloqueigFins = $this->enterDeSessio(self::CLAU_BLOQUEIG);
-        if ($bloqueigFins > $ara) {
-            $minuts = (int) ceil(($bloqueigFins - $ara) / 60);
-            throw new HttpException(
-                429,
-                "Massa intents fallits. Torna-ho a provar d'aquí a {$minuts} " . ($minuts === 1 ? 'minut.' : 'minuts.')
-            );
+        $email = Sanitizer::email($email);
+        // Abans de res: el limit es persistent (BBDD) i compta per email i per IP.
+        if ($email !== '') {
+            $this->intents->comprovar(IntentService::LOGIN_EMAIL, $email);
+        }
+        if ($ip !== '') {
+            $this->intents->comprovar(IntentService::LOGIN_IP, $ip);
         }
 
-        $email = Sanitizer::email($email);
         $errors = [];
         if ($email === '') {
             $errors['email'] = 'El correu electrònic és obligatori.';
@@ -113,15 +107,18 @@ final class AuthService
         $correcte = password_verify($contrasenya, $usuari !== null ? $usuari->passwordHash : $this->hashFals());
 
         if ($usuari === null || !$correcte) {
-            $this->registrarFallada($ara);
+            $this->intents->fallada(IntentService::LOGIN_EMAIL, $email);
+            if ($ip !== '') {
+                $this->intents->fallada(IntentService::LOGIN_IP, $ip);
+            }
             throw new HttpException(401, self::MSG_CREDENCIALS);
         }
         if (!$usuari->actiu) {
             throw new HttpException(403, 'Aquest compte està desactivat.');
         }
 
-        $this->session->remove(self::CLAU_INTENTS);
-        $this->session->remove(self::CLAU_BLOQUEIG);
+        // Nomes es netegen els intents de l'email: els de la IP no, perque algu amb un compte propi no els reiniciï.
+        $this->intents->neteja(IntentService::LOGIN_EMAIL, $email);
         $this->session->regenerar();
         $this->session->set(self::CLAU_USUARI, $usuari->id);
         $this->actual = $usuari;
@@ -189,23 +186,6 @@ final class AuthService
         if (!$usuari->esAdmin() && $usuari->id !== $idPropietari) {
             throw new HttpException(403, 'No tens permisos per fer aquesta acció.');
         }
-    }
-
-    private function registrarFallada(int $ara): void
-    {
-        $intents = $this->enterDeSessio(self::CLAU_INTENTS) + 1;
-        if ($intents >= self::MAX_INTENTS) {
-            $this->session->set(self::CLAU_BLOQUEIG, $ara + self::BLOQUEIG_SEGONS);
-            $this->session->remove(self::CLAU_INTENTS);
-            return;
-        }
-        $this->session->set(self::CLAU_INTENTS, $intents);
-    }
-
-    private function enterDeSessio(string $clau): int
-    {
-        $v = $this->session->get($clau, 0);
-        return is_int($v) ? $v : 0;
     }
 
     private function hashFals(): string

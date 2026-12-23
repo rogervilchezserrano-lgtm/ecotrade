@@ -37,7 +37,7 @@ final class AuthController
         $email = is_string($d['email'] ?? null) ? $d['email'] : '';
         $contrasenya = is_string($d['contrasenya'] ?? null) ? $d['contrasenya'] : '';
 
-        $usuari = $this->auth->login($email, $contrasenya);
+        $usuari = $this->auth->login($email, $contrasenya, $request->ip());
         // La sessio ha canviat: es renova el token CSRF.
         return Response::ok(['usuari' => $usuari->aArray(true), 'csrf' => $this->csrf->renovar()]);
     }
