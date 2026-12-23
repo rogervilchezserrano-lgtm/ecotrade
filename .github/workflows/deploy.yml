@@ -85,3 +85,12 @@ jobs:
           local-dir: ./build/htdocs/
           server-dir: /htdocs/
           log-level: standard
+
+      # InfinityFree a vegades deixa fitxers buits; FTP-Deploy no els torna a pujar (el seu estat ja els
+      # dona per bons). Aqui es comprova la mida de cada fitxer i es repara el que no coincideixi.
+      - name: Verifica i repara les mides al servidor
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: php tools/verificar-ftp.php build/htdocs /htdocs
