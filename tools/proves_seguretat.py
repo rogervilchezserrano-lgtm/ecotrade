@@ -244,6 +244,8 @@ def main() -> int:
         for h in ("content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy"):
             registre(f"Capcalera {h}", "present", "present" if h in hd else "ABSENT", h in hd)
         resp = pg.goto(BASE + "/")
+        if PROD:  # la primera carrega pot ser el desafiament anti-bots (sense les capcaleres de l'aplicacio)
+            resp = pg.goto(BASE + "/")
         hd2 = resp.all_headers()
         for h in ("content-security-policy", "x-frame-options", "x-content-type-options"):
             registre(f"Capcalera {h} a la SPA (index.html)", "present", "present" if h in hd2 else "ABSENT", h in hd2)
