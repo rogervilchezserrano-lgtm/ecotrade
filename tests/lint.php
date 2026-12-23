@@ -5,7 +5,7 @@ declare(strict_types=1);
 // composer lint: php -l a tots els fitxers PHP del projecte (no toca vendor/).
 $arrel = dirname(__DIR__);
 $fitxers = [$arrel . '/dev-router.php', $arrel . '/config/config.example.php'];
-foreach (['src', 'public', 'tests'] as $carpeta) {
+foreach (['src', 'public', 'tests', 'tools'] as $carpeta) {
     $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($arrel . '/' . $carpeta, FilesystemIterator::SKIP_DOTS));
     foreach ($it as $f) {
         if ($f instanceof SplFileInfo && $f->getExtension() === 'php') {
