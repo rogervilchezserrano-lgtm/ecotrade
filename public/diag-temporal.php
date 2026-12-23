@@ -28,4 +28,9 @@ foreach ($_SERVER as $k => $v) {
     }
 }
 $sortida['noms'] = $noms;
+$prova = isset($_GET['ip']) && is_string($_GET['ip']) ? $_GET['ip'] : null;
+if ($prova !== null) {
+    $sortida['remote_addr_igual_a_la_prova'] = ($_SERVER['REMOTE_ADDR'] ?? null) === $prova;
+    $sortida['xff_igual_a_la_prova'] = trim(explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0]) === $prova;
+}
 echo json_encode($sortida, JSON_PRETTY_PRINT);
