@@ -76,6 +76,21 @@ jobs:
           find build/htdocs -type f | sort | sed 's#^build/htdocs/##' | grep -v '^assets/' | head -100
 
       - name: Puja per FTP a htdocs/
+        id: ftp1
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          local-dir: ./build/htdocs/
+          server-dir: /htdocs/
+          log-level: standard
+
+      # El FTP gratuit d'InfinityFree a vegades dona timeouts: un segon intent aprofita l'estat desat.
+      - name: Puja per FTP a htdocs/ (segon intent)
+        if: steps.ftp1.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
