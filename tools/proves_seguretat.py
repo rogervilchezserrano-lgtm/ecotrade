@@ -12,6 +12,8 @@ Prerequisit: pip install playwright; playwright install chromium. Les cuentes so
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 
 from playwright.sync_api import Page, sync_playwright
@@ -61,6 +63,15 @@ def _fetch(pg: Page, metode, cami, cos, token, brut, capcaleres):
         }""",
         [metode, cami, cos, token, brut, capcaleres],
     )
+
+
+def anar(pg: Page, ruta: str) -> None:
+    """Obre una ruta de la SPA amb una carrega completa (l'estat de sessio del client es llegeix en arrencar)."""
+    pg.goto(f"{BASE}/")
+    pg.reload()
+    pg.wait_for_load_state("networkidle")
+    pg.evaluate("ruta => { window.location.hash = '#' + ruta; }", ruta)
+    pg.wait_for_timeout(1200)
 
 
 def csrf(pg: Page) -> str:
@@ -143,26 +154,38 @@ def main() -> int:
             registre("XSS emmagatzemat: el servidor treu les etiquetes (Sanitizer)", "sense '<' al titol ni a la descripcio", f"titol={r['titol']!r}", net)
             alertes = []
             pg.on("dialog", lambda dlg: (alertes.append(dlg.message), dlg.dismiss()))
-            pg.goto(f"{BASE}/#/recurs/{idr}")
-            pg.wait_for_selector("h1")
-            pg.goto(f"{BASE}/#/cataleg?q=Prova%20XSS")
-            pg.wait_for_timeout(1200)
-            registre("XSS emmagatzemat: no s'executa al cataleg ni al detall", "window.__xss no existeix, cap dialog", f"__xss={pg.evaluate('window.__xss')}, dialogs={len(alertes)}", pg.evaluate("window.__xss") is None and not alertes)
+            anar(pg, f"/recurs/{idr}")
+            h1 = pg.inner_text("h1")
+            registre("XSS emmagatzemat: el detall mostra el titol com a text (sense <script>)", "h1 = 'window.__xss=1Prova XSS'", f"h1={h1!r}", "Prova XSS" in h1 and pg.evaluate("document.querySelectorAll('main script').length") == 0)
+            anar(pg, "/cataleg?q=Prova%20XSS")
+            trobat = pg.evaluate("document.body.innerText.includes('Prova XSS')")
+            registre("XSS emmagatzemat: no s'executa al cataleg ni al detall", "recurs visible, window.__xss no existeix, cap dialog", f"visible={trobat}, __xss={pg.evaluate('window.__xss')}, dialogs={len(alertes)}", trobat and pg.evaluate("window.__xss") is None and not alertes)
             # Text amb parentesis angulars que strip_tags deixa passar: s'ha de pintar com a text
             st, d2, _ = ap(pg, "PUT", f"recursos/{idr}", {"titol": 'x" onmouseover="window.__xss=1" a<5 i b>3', "descripcio": "descripcio de prova per a la bateria d'atacs", "id_categoria": cat}, tk)
-            pg.goto(f"{BASE}/#/recurs/{idr}")
-            pg.wait_for_selector("h1")
+            anar(pg, f"/recurs/{idr}")
             n = pg.evaluate("document.querySelectorAll('[onmouseover]').length")
             registre("XSS: atributs injectats al titol no creen cap atribut al DOM", "0 elements amb onmouseover", str(n), n == 0)
 
+        if not PROD:
+            # Defensa a la capa de presentacio: HTML que NO ha passat pel Sanitizer (inserit directament a la BBDD de proves).
+            php = ("$p=new PDO('mysql:host='.getenv('ECOTRADE_DB_HOST').';dbname='.getenv('ECOTRADE_DB_NAME'),getenv('ECOTRADE_DB_USER'),getenv('ECOTRADE_DB_PASS'));"
+                   "$p->exec(\"UPDATE recursos SET titol='<img src=x onerror=window.__xss=9>Trepant', descripcio='<script>window.__xss=9</script><b>negreta</b>' WHERE id_recurs=1\");")
+            env = {**os.environ, "ECOTRADE_DB_HOST": "127.0.0.1", "ECOTRADE_DB_NAME": "ecotrade_test", "ECOTRADE_DB_USER": "ecotrade_test", "ECOTRADE_DB_PASS": "ecotrade_test_pw"}
+            subprocess.run(["php", "-r", php], check=True, env=env)
+            anar(pg, "/cataleg")
+            n1 = pg.evaluate("document.querySelectorAll('img[src=\"x\"], main script').length")
+            anar(pg, "/recurs/1")
+            n2 = pg.evaluate("document.querySelectorAll('img[src=\"x\"], main script, main b').length")
+            visible = pg.evaluate("document.body.innerText.includes('<img src=x')")
+            registre("Presentacio: HTML sense sanejar a la BBDD es pinta com a text (textContent)", "0 nodes injectats, el text literal es veu, __xss no definit", f"{n1 + n2} nodes, literal visible={visible}, __xss={pg.evaluate('window.__xss')}", n1 + n2 == 0 and visible and pg.evaluate("window.__xss") is None)
+
         # XSS reflectit (parametre del hash)
         alertes = []
-        pg.goto(f"{BASE}/#/cataleg?q=%3Cimg%20src%3Dx%20onerror%3Dwindow.__xss%3D2%3E")
-        pg.wait_for_timeout(1200)
+        anar(pg, "/cataleg?q=%3Cimg%20src%3Dx%20onerror%3Dwindow.__xss%3D2%3E")
         n = pg.evaluate("document.querySelectorAll('img[src=\"x\"]').length")
-        registre("XSS reflectit: <img onerror> a ?q= del hash", "0 imatges injectades, __xss no definit", f"{n} imatges, __xss={pg.evaluate('window.__xss')}", n == 0 and pg.evaluate("window.__xss") is None)
-        pg.goto(f"{BASE}/#/%3Cscript%3Ewindow.__xss%3D3%3C%2Fscript%3E")
-        pg.wait_for_timeout(600)
+        valor = pg.evaluate("document.querySelector('#q, input[type=search]')?.value ?? null")
+        registre("XSS reflectit: <img onerror> a ?q= del hash", "0 imatges injectades, el cercador mostra el text literal, __xss no definit", f"{n} imatges, cercador={valor!r}, __xss={pg.evaluate('window.__xss')}", n == 0 and valor is not None and "<img" in valor and pg.evaluate("window.__xss") is None)
+        anar(pg, "/%3Cscript%3Ewindow.__xss%3D3%3C%2Fscript%3E")
         registre("XSS reflectit: ruta inexistent amb <script>", "vista 404, __xss no definit", f"h1={pg.inner_text('h1')!r}", pg.evaluate("window.__xss") is None)
 
         # --- CSRF ---
