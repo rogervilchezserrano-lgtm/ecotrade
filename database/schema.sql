@@ -59,4 +59,15 @@ CREATE TABLE IF NOT EXISTS prestecs (
     CONSTRAINT ck_prestecs_dates CHECK (data_retorn_prev >= data_inici)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Intents fallits (login i contrasenya del perfil): limit persistent. Mateixa definicio que database/migracions/001-intents-login.sql.
+CREATE TABLE IF NOT EXISTS intents_login (
+    id_intent BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    tipus     ENUM('login_email','login_ip','contrasenya') NOT NULL,
+    clau      CHAR(64)     NOT NULL,
+    creat_a   DATETIME     NOT NULL,
+    PRIMARY KEY (id_intent),
+    KEY idx_intents_clau (tipus, clau, creat_a),
+    KEY idx_intents_creat (creat_a)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- L'estat "retardat" no es guarda: es calcula (estat = 'actiu' AND data_retorn_prev < CURDATE()).
