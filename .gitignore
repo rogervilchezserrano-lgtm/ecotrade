@@ -26,3 +26,6 @@ Thumbs.db
 __pycache__/
 .pytest_cache/
 test-results/
+
+# Paquet de produccio i fitxers generats per al desplegament (mai es versionen)
+build/
