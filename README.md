@@ -4,6 +4,8 @@
 
 Plataforma web gratuïta per prestar i intercanviar recursos (eines, material esportiu, electrònica, llibres...) dins d'una comunitat. Projecte 2, Fase II de l'assignatura 104740 (UAB). Autors: Víctor Peralta i Roger Vilchez.
 
+**Producció:** https://ecotrade.ifree.page
+
 > README provisional (Fase 0). El README complet (arquitectura, API, Gantt, canvis respecte a la Fase I...) es completa a la fase 7.
 
 ## Arquitectura
@@ -77,13 +79,70 @@ El document root és `htdocs/` i no es pot pujar per sobre. El desplegament fa:
 ```
 htdocs/
 ├── index.html, assets/, .htaccess   <- contingut de public/
-├── api/index.php, api/.htaccess     <- public/api/
+├── api/index.php, api/.htaccess     <- public/api/ (el .htaccess envia api/* al front controller)
 ├── src/        (+ .htaccess "Require all denied")
-├── config/     (+ .htaccess "Require all denied"; config.php el genera el CI)
-└── database/   (+ .htaccess "Require all denied")
+└── config/     (+ .htaccess "Require all denied"; config.php el genera el desplegament)
 ```
 
+`database/`, `tests/`, `docs/`, `vendor/` i la resta de fitxers de desenvolupament **no es pugen** al servidor.
+
 `public/api/index.php` detecta l'arrel del projecte: si existeix `src/` dos nivells per sobre (local) l'usa; si no, usa `htdocs/`. El mateix codi funciona en local i a InfinityFree.
+
+## Desplegament a InfinityFree (Fase 6)
+
+URL de producció: **https://ecotrade.ifree.page** (PHP 8.4, MySQL de InfinityFree, certificat SSL actiu i redirecció de HTTP a HTTPS).
+
+```mermaid
+flowchart LR
+    A[push / PR] --> B[CI: lint, PHPStan, PHPUnit, E2E]
+    B -->|push a main i CI en verd| C[Deploy: tools/empaquetar.php]
+    C --> D[Genera config.php des dels secrets]
+    D --> E[FTP-Deploy-Action cap a htdocs/]
+    E --> F[tools/verificar-ftp.php: comprova mides i repara]
+    F --> G[(InfinityFree)]
+    H[Run workflow manual] --> C
+```
+
+El workflow [`deploy.yml`](.github/workflows/deploy.yml) s'activa quan el CI d'un `push` a `main` acaba en verd (o a mà des de `main` amb *Run workflow*). Desplega exactament el commit que ha passat el CI. Només es puja el paquet de producció (`php tools/empaquetar.php`, llista blanca de fitxers) i `config/config.php` es genera durant el desplegament; mai és al repositori.
+
+### Secrets de GitHub necessaris (sense valors)
+
+| Secret | Per a què |
+|---|---|
+| `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` | Pujada per FTP a `htdocs/` |
+| `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` | Es copien a `config/config.php` de producció |
+
+### Posar en marxa o tornar a desplegar
+
+1. Crear la BBDD a InfinityFree i importar `build/produccio.sql` al phpMyAdmin (es genera amb `php tools/generar-sql-produccio.php`: esquema + dades de demo, amb una contrasenya nova per a l'admin; no té `CREATE DATABASE` ni `USE`; el fitxer no es versiona).
+2. Configurar els 7 secrets (`gh secret set NOM`).
+3. Fer *push* a `main`, o a GitHub: *Actions > Deploy > Run workflow*.
+
+Per esborrar els fitxers de benvinguda d'InfinityFree hi ha el workflow manual `neteja-benvinguda.yml` (llista `htdocs/` i només esborra els fitxers que se li indiquen).
+
+### Limitacions de InfinityFree i com s'han resolt
+
+| Limitació | Solució |
+|---|---|
+| Només GET i POST | PUT i DELETE s'envien com a POST amb `X-HTTP-Method-Override` (vegeu la secció següent) |
+| Sistema anti-bots (desafiament JS amb cookie) | Frontend i API al mateix domini i l'API es crida amb rutes relatives; el navegador ja té la cookie. `curl` queda bloquejat; per verificar es fa servir un navegador real (Playwright) |
+| Document root `htdocs/` | `src/` i `config/` dins `htdocs/` amb `Require all denied`; `database/` no es puja; el `.htaccess` també nega `.ftp-deploy-sync-state.json` |
+| Sense Composer a producció | Autoloader PSR-4 propi (`src/autoload.php`) |
+| Sense `mod_rewrite` explícit per a l'API | `public/api/.htaccess` envia `api/*` a `index.php` |
+| Pujades FTP que de vegades deixen fitxers buits (observat: `src/Core/Config.php` amb 0 bytes) | `tools/verificar-ftp.php` compara la mida de cada fitxer després de la pujada i torna a pujar els que no coincideixen |
+
+### Comptes de demostració
+
+| Persona | Correu | Contrasenya |
+|---|---|---|
+| Laura Vila | laura@ecotrade.cat | Usuari-2026 |
+| Marc Soler | marc@ecotrade.cat | Usuari-2026 |
+
+El compte d'administració té una contrasenya pròpia que no es publica aquí (consta al document de lliurament).
+
+### Verificació a producció
+
+Fetes amb un navegador real (Playwright, mode *headless*); captures a [`docs/captures/produccio/`](docs/captures/produccio/): portada, `api/health` (BBDD connectada), inici de sessió, cicle complet de préstec i devolució entre dues persones, vista mòbil. `/src/`, `/config/`, `/config/config.php`, `/composer.json` i `/.ftp-deploy-sync-state.json` responen 403 i `/database/`, `/tests/` responen 404. La cookie de sessió surt `Secure`, `HttpOnly` i `SameSite=Lax`.
 
 ## PUT i DELETE a InfinityFree
 
@@ -147,9 +206,9 @@ Amb l'extensió `pcov` (o Xdebug) carregada: `vendor/bin/phpunit --coverage-text
 
 ### Integració contínua
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) s'executa a cada `push` i `pull request`, amb PHP 8.2 i un servei MariaDB:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) s'executa a cada `push` i `pull request`, amb PHP 8.4 i un servei MariaDB:
 
 - **PHP**: `composer lint`, PHPStan (nivell 9), PHPUnit (unit + integració) amb cobertura (resum al job i informe com a artefacte).
 - **E2E**: Playwright amb Chromium; les captures i l'informe HTML/JUnit es pugen com a artefactes.
 
-La versió de PHP del CI (8.2) és la de `composer.json`; es confirmarà amb la de InfinityFree a la Fase 6. La branca `main` està protegida: només s'hi arriba amb un pull request amb el CI en verd.
+El CI s'executa amb PHP 8.4, la versió que té InfinityFree (8.4.29 en comprovar-ho; `composer.json` demana PHP >= 8.2). La branca `main` està protegida: només s'hi arriba amb un pull request amb el CI en verd.
