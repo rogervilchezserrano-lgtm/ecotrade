@@ -2,6 +2,11 @@
 // TEMPORAL: es borra just despres. Nomes classe, fitxer:linia i codi d'error; mai missatge ni credencials.
 header('Content-Type: text/plain; charset=utf-8');
 $arrel = is_dir(dirname(__DIR__) . '/src') ? dirname(__DIR__) : __DIR__;
+echo 'arrel=', basename($arrel), ' src_a_dirname=', is_dir(dirname(__DIR__) . '/src') ? 'si' : 'no', "\n";
+foreach (['src/autoload.php', 'src/Core/Config.php', 'src/Core/Database.php', 'config/config.php'] as $f) {
+    echo $f, ': ', is_file($arrel . '/' . $f) ? 'fitxer ' . filesize($arrel . '/' . $f) . ' bytes' : 'NO', "\n";
+}
+echo 'opcache=', function_exists('opcache_get_status') ? 'si' : 'no', "\n";
 try {
     require $arrel . '/src/autoload.php';
     \EcoTrade\Core\Config::init($arrel);
