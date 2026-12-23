@@ -195,7 +195,7 @@ Feedback del profesor sobre los prototipos: faltaban la pantalla de login, la ve
 | 3 | Préstamos (reglas de negocio, transacción, JOIN, vista de 2 pestañas) | Completada |
 | 4 | Perfil/baja, panel admin, pulido de usabilidad y accesibilidad | Completada |
 | 5 | PHPUnit, PHPStan, CI con GitHub Actions | Completada |
-| 6 | Despliegue en InfinityFree + deploy automático por FTP | Pendiente |
+| 6 | Despliegue en InfinityFree + deploy automático por FTP | Completada |
 | 7 | README, Gantt, pruebas de seguridad (SQLi/XSS/CSRF), revisión final | Pendiente |
 | 8 | (Opcional) Login con Google OAuth | Pendiente |
 
@@ -243,6 +243,15 @@ Feedback del profesor sobre los prototipos: faltaban la pantalla de login, la ve
 - Scripts: `composer test|test:unit|test:integration|test:e2e|stan|lint|check`. Local: Composer se llama con `php -d extension=zip C:\Users\vilch\composer-bin\composer.phar ...` (zip no se puede activar en el `php.ini` de solo lectura); E2E en venv `.venv-e2e` (ignorado); pcov en `C:\Users\vilch\pcov-bin\php_pcov.dll` (fuera del repo). `php -S` es monohilo.
 - Pendiente para la Fase 6: confirmar la versión de PHP de InfinityFree (CI usa 8.2) y que el deploy solo se lance con el CI en verde. Avisos de Node 20 deprecado en las actions (actualizar versiones cuando salgan).
 - Pendiente para la Fase 7 (heredados de la Fase 4): límite de intentos al pedir la contraseña actual en perfil y baja; revisión visual a 768 px; el límite de intentos de login es por sesión (esquivable borrando la cookie). Pruebas de seguridad (SQLi/XSS/CSRF) manuales o ampliadas.
+
+
+**Fase 6 (completada)**
+- Producción: https://ecotrade.ifree.page (HTTPS válido; InfinityFree ya redirige HTTP con un 307 y además hay regla en `public/.htaccess`). PHP real de InfinityFree: **8.4.29** con `pdo_mysql` (el CI ahora usa 8.4). MySQL en `sql101.infinityfree.com`; BBDD importada a mano desde `build/produccio.sql`.
+- Hecho: `tools/empaquetar.php` (lista blanca, genera `build/htdocs/`), `tools/generar-sql-produccio.php` (schema + seed con admin de contraseña nueva; `build/` está ignorado, la contraseña del admin va solo en el documento de entrega), `tools/verificar-ftp.php`, `deploy.yml` (workflow_run tras CI verde en push a main, o manual desde main; genera `config.php` desde los secrets; segundo intento si FTP da timeout), `neteja-benvinguda.yml` (manual: lista `htdocs/` y borra solo los ficheros indicados; ya se borró `index2.html`), `public/api/.htaccess` (rewrite de `api/*` a `index.php`; sin él la API daba 404), `.htaccess` raíz niega `.ftp-deploy-sync-state.json`. Actions subidas a versiones Node 24.
+- Cómo redesplegar: push a `main` (CI verde dispara el deploy) o *Actions > Deploy > Run workflow*. Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`. Rotar la contraseña de InfinityFree implica volver a ejecutar `gh secret set FTP_PASSWORD` y `DB_PASS`.
+- Problema grave encontrado: el FTP de InfinityFree deja ficheros con 0 bytes tras algunas subidas (fueron `Core/Config.php`, `Session.php`, dos JS y el `.htaccess`) y FTP-Deploy no los repara porque su estado guarda el hash. Síntoma: API con 500 y `Class "EcoTrade\Core\Config" not found`. Solución: `tools/verificar-ftp.php` compara tamaños tras cada subida y vuelve a subir. También hay timeouts intermitentes de FTP (control/data socket).
+- Verificado con Playwright headless (capturas en `docs/captures/produccio/`): portada, `api/health` con BBDD ok, login, catálogo, préstamo (POST) y devolución (PUT por override), móvil, cookie de sesión `Secure; HttpOnly; SameSite=Lax`, `/src/`, `/config/`, `config.php`, `composer.json` y el fichero de estado de FTP dan 403, `/database/` y `/tests/` 404. `curl` no sirve contra el anti-bots.
+- Pendiente / a tener en cuenta: las pruebas dejaron 2 préstamos extra ya devueltos del Trepant (ids 8 y 9 de `prestecs`); para dejar la demo como el seed: `DELETE FROM prestecs WHERE id_prestec > 7;` en phpMyAdmin. Sigue sin haber límite de intentos en perfil/baja ni por IP en login. El fichero vacío "files for your website should be uploaded here!" de InfinityFree sigue en la raíz del FTP (inofensivo). Cambiar la contraseña de InfinityFree (pasó por el chat de esta sesión) y actualizar los dos secrets.
 
 
 ## 13. Skills del proyecto
