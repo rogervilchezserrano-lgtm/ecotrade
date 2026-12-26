@@ -70,4 +70,4 @@ CREATE TABLE IF NOT EXISTS intents_login (
     KEY idx_intents_creat (creat_a)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- L'estat "retardat" no es guarda: es calcula (estat = 'actiu' AND data_retorn_prev < CURDATE()).
+-- L'estat "retardat" no es guarda: es calcula (estat = 'actiu' AND data_retorn_prev < avui, amb "avui" com a parametre).

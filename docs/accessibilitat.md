@@ -34,9 +34,9 @@ Fórmula de WCAG 2.1 (luminància relativa). Mínim 4,5:1 per a text normal i 3:
 | gris (text-eco-gris) / fons | 6.82:1 | 4.5:1 | Compleix |
 | gris / blanc | 7.28:1 | 4.5:1 | Compleix |
 | gris / footer | 6.40:1 | 4.5:1 | Compleix |
-| enllaÃ§ verd / fons | 5.76:1 | 4.5:1 | Compleix |
-| enllaÃ§ verd / blanc | 6.15:1 | 4.5:1 | Compleix |
-| enllaÃ§ hover | 8.53:1 | 4.5:1 | Compleix |
+| enllaç verd / fons | 5.76:1 | 4.5:1 | Compleix |
+| enllaç verd / blanc | 6.15:1 | 4.5:1 | Compleix |
+| enllaç hover | 8.53:1 | 4.5:1 | Compleix |
 | boto primari | 6.15:1 | 4.5:1 | Compleix |
 | boto primari hover | 9.11:1 | 4.5:1 | Compleix |
 | navbar | 9.11:1 | 4.5:1 | Compleix |
