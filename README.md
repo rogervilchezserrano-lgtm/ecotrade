@@ -381,6 +381,7 @@ gantt
     Fase 7, seguretat, revisió final i README     :f7, 2026-12-23, 1d
     Revisió i redacció del document               :doc, 2026-12-25, 2d
     Revisió final de lliurament i versió v1.0.1   :rev, 2026-12-26, 1d
+    Millores visuals i versió v1.0.2              :vis, 2026-12-26, 1d
     section Fites
     Lliurament                                    :milestone, 2026-12-27, 0d
 ```
@@ -393,4 +394,5 @@ gantt
 | 6 i 7 | 23/12/2026 |
 | Revisió i redacció del document | del 25 al 26/12/2026 |
 | Revisió final de lliurament i versió v1.0.1 | 26/12/2026 |
+| Millores visuals i versió v1.0.2 | 26/12/2026 |
 | Lliurament | 27/12/2026 |

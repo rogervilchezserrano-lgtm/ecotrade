@@ -1,6 +1,6 @@
 # Material per al document de lliurament
 
-Fragments de codi i respostes per a les preguntes de l'enunciat. Les referències de línia corresponen al codi del tag `v1.0.1`. Cada fragment principal té entre 10 i 40 línies; alguns complements són més curts.
+Fragments de codi i respostes per a les preguntes de l'enunciat. Les referències de línia corresponen al codi del tag `v1.0.2`. Cada fragment principal té entre 10 i 40 línies; alguns complements són més curts.
 
 ## Pregunta 1. Taula resum
 
@@ -278,12 +278,12 @@ Hi ha una sola pàgina HTML, `public/index.html`, amb un contenidor buit on es p
         <div id="app"></div>
 ```
 
-I el punt d'entrada és un únic mòdul (`<script type="module" src="assets/js/app.js">`, línia 63). 
+I el punt d'entrada és un únic mòdul (`<script type="module" src="assets/js/app.js">`, línia 66). 
 El router escolta `hashchange`, tria la vista que coincideix amb el fragment de la URL (`#/cataleg`, `#/recurs/12`...) i en substitueix el contingut de `#app` sense recarregar la pàgina. També aplica les guardes (ruta protegida porta a `#/login`) i, en acabar, mou el focus a l'`h1` i actualitza el títol de la pestanya.
 
 ## Pregunta 6. Codi que mostra el renderitzat al client (CSR)
 
-**`public/assets/js/views/cataleg.js`, línies 86-121**
+**`public/assets/js/views/cataleg.js`, línies 87-122**
 
 ```js
     async function carregar() {
