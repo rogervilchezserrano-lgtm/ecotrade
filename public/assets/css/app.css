@@ -243,3 +243,39 @@ main p a:not(.btn), main li a:not(.btn), .footer-eco a { text-decoration: underl
 .alertes-contenidor .alert-success { background: #e3f4e8; color: #0f4a26; border-color: #1f6f43; }
 .alertes-contenidor .alert-danger { background: #fdecec; color: #7f1d1d; border-color: #9b1c1c; }
 .alertes-contenidor .alert-warning { border-color: #8a5a00; }
+
+/* Navbar amb piulades i avatar */
+.navbar-eco { padding-block: .6rem; }
+.navbar-eco .navbar-brand { font-size: 1.35rem; font-weight: 800; }
+.navbar-eco .nav-link { border-radius: 999px; padding: .45rem .95rem; font-weight: 500; transition: background-color .12s ease; }
+.navbar-eco .nav-link:hover, .navbar-eco .nav-link:focus { background: rgba(255, 255, 255, .12); text-decoration: none; }
+.navbar-eco .nav-link.active { background: rgba(255, 255, 255, .2); text-decoration: none; font-weight: 700; }
+.navbar-eco .nav-link .avatar { margin-right: .5rem; background: #fff; color: var(--eco-verd-fosc); width: 1.7rem; height: 1.7rem; }
+.btn-surt { border-radius: 999px; padding: .4rem 1rem; }
+@media (max-width: 991.98px) { .navbar-eco .navbar-nav { gap: .2rem; padding-block: .4rem; } }
+
+/* Login i registre en dues columnes */
+.acces { display: grid; border-radius: 1.1rem; overflow: hidden; border: 1px solid #d5e3da; background: #fff; margin-block: .25rem 1.5rem; max-width: 62rem; margin-inline: auto; }
+@media (min-width: 768px) { .acces { grid-template-columns: 1fr 1.05fr; margin-block: 1rem 2rem; } .acces-art { order: -1; } }
+.acces-art { background: var(--eco-verd-fosc); color: #fff; padding: 1.25rem 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; }
+.acces-titol { font-size: 1.5rem; font-weight: 750; margin: 0; }
+.acces-text { color: #d6ebdc; margin: .4rem 0 0; }
+.acces-cats { display: none; list-style: none; padding: 0; margin: 0; gap: .6rem; flex-wrap: wrap; }
+.acces-cats li { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--c-bg); color: var(--c-ink); }
+.acces-nota { display: flex; align-items: center; gap: .5rem; margin: 0; color: #d6ebdc; font-size: .95rem; }
+@media (min-width: 768px) { .acces-art { padding: 2rem; } .acces-cats { display: flex; } .acces-titol { font-size: 1.8rem; } }
+.acces-form { padding: 1.5rem; }
+@media (min-width: 768px) { .acces-form { padding: 2.5rem; align-self: center; } }
+
+/* Peu reduit */
+.footer-eco { background: #fff; border-top: 1px solid #d5e3da; color: var(--eco-gris); }
+
+/* Estats buits i 404 amb icona */
+.estat-buit-ico { display: inline-grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--eco-verd-clar); color: var(--eco-verd-fosc); margin-bottom: 1rem; }
+.estat-buit-ico .ico { width: 1.8rem; height: 1.8rem; }
+
+/* Microinteraccions (el bloc de moviment reduit del principi les desactiva) */
+.btn { transition: transform .12s ease, background-color .12s ease, box-shadow .12s ease, border-color .12s ease; }
+.btn:active { transform: translateY(1px); }
+.alertes-contenidor .alert { animation: entra-alerta .2s ease-out; }
+@keyframes entra-alerta { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }

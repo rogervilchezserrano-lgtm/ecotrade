@@ -1,4 +1,5 @@
 // Navbar dinamica segons la sessio i el rol. Tot el text es posa amb textContent.
+import { avatar } from './components/icones.js';
 import { alCanviarUsuari, esAdmin, logout, usuariActual } from './auth.js';
 import { navegar, rutaActual } from './router.js';
 import { alertaError, alertaExit } from './ui.js';
@@ -31,13 +32,17 @@ export function pintarNavbar() {
     if (u === null) {
         dreta.append(item('Inicia la sessió', '/login'), item('Registra\'t', '/registre'));
     } else {
-        dreta.append(item('El meu perfil', '/perfil'));
+        const perfil = item('El meu perfil', '/perfil');
+        const enllacPerfil = perfil.querySelector('a');
+        enllacPerfil.classList.add('d-flex', 'align-items-center');
+        enllacPerfil.prepend(avatar(`${u.nom} ${u.cognoms ?? ''}`));
+        dreta.append(perfil);
 
         const li = document.createElement('li');
         li.className = 'nav-item ms-lg-2';
         const boto = document.createElement('button');
         boto.type = 'button';
-        boto.className = 'btn btn-outline-light btn-sm mt-1 mt-md-0';
+        boto.className = 'btn btn-outline-light btn-sm btn-surt mt-1 mt-lg-0';
         boto.textContent = `Surt (${u.nom})`;
         boto.addEventListener('click', async () => {
             boto.disabled = true;

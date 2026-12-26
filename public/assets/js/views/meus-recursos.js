@@ -1,4 +1,5 @@
 import { get } from '../api.js';
+import { estatBuit } from '../components/estat-buit.js';
 import { targetaRecurs } from '../components/targeta-recurs.js';
 import { blocError, el } from '../dom.js';
 import { crearSpinner } from '../ui.js';
@@ -14,9 +15,10 @@ export async function vistaMeusRecursos(params, contenidor) {
     try {
         const recursos = await get('recursos/meus');
         if (recursos.length === 0) {
-            zona.replaceChildren(el('div', { class: 'text-center card-eco p-4' },
-                el('p', { class: 'mb-3', text: 'Encara no has publicat cap recurs.' }),
-                el('a', { class: 'btn btn-primary', href: '#/recursos/nou', text: 'Publica el teu primer recurs' })));
+            zona.replaceChildren(estatBuit({
+                icona: 'generic', text: 'Encara no has publicat cap recurs.',
+                accio: el('a', { class: 'btn btn-primary', href: '#/recursos/nou', text: 'Publica el teu primer recurs' }),
+            }));
             return;
         }
         const baixes = recursos.filter((r) => r.estat === 'baixa').length;

@@ -1,5 +1,6 @@
 import { login } from '../auth.js';
 import { crearCamp, mentreEnvia, mostrarErrorsServidor, validarFormulari } from '../forms.js';
+import { plantillaAcces } from '../components/acces.js';
 import { navegar, retornPendent } from '../router.js';
 import { alertaError, alertaExit } from '../ui.js';
 
@@ -10,8 +11,6 @@ export async function vistaLogin(params, contenidor) {
 
     const form = document.createElement('form');
     form.noValidate = true; // els missatges els pintem nosaltres, camp per camp
-    form.className = 'card-eco p-4';
-    form.style.maxWidth = '28rem';
 
     const email = crearCamp({ id: 'email', etiqueta: 'Correu electrònic', tipus: 'email', maxlength: 150, autocomplete: 'email' });
     const pass = crearCamp({ id: 'contrasenya', etiqueta: 'Contrasenya', tipus: 'password', autocomplete: 'current-password' });
@@ -30,7 +29,7 @@ export async function vistaLogin(params, contenidor) {
     peu.append(enllac, '.');
 
     form.append(email.grup, pass.grup, boto, peu);
-    contenidor.append(h1, form);
+    contenidor.append(plantillaAcces(h1, form, { titol: 'Torna a la comunitat', text: 'Consulta el catàleg, gestiona els teus préstecs i publica el que pots deixar.' }));
 
     form.addEventListener('submit', async (ev) => {
         ev.preventDefault();
