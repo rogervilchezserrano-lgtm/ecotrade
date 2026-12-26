@@ -122,7 +122,7 @@ ecotrade/
 │   └── migracions/            # canvis d'esquema per a bases de dades ja existents
 ├── tests/                     # Unit, Integration, e2e (Playwright), Support
 ├── tools/                     # empaquetar, generar SQL de producció, verificar FTP, proves de seguretat
-├── docs/                      # accessibilitat.md, seguretat.md, captures/
+├── docs/                      # accessibilitat.md, seguretat.md, captures/ (només al repositori de GitHub)
 ├── .github/workflows/         # ci.yml, deploy.yml, neteja-benvinguda.yml
 ├── dev-router.php             # servidor de desenvolupament (php -S)
 └── composer.json, phpstan.neon, phpunit.xml
@@ -206,6 +206,8 @@ Quan una versió canvia l'esquema, **la migració corresponent de `database/migr
 | Sense Composer a producció | Autoloader PSR-4 propi (`src/autoload.php`) |
 | Les rutes `api/*` no arriben al front controller | `public/api/.htaccess` les envia a `index.php` |
 | Pujades FTP que de vegades deixen fitxers buits (observat: `src/Core/Config.php` amb 0 bytes) i timeouts | `tools/verificar-ftp.php` compara la mida de cada fitxer després de la pujada i torna a pujar els que no coincideixen; el workflow reintenta una vegada |
+
+La documentació addicional (`docs/`: informes d'accessibilitat i de seguretat, matriu de revisió i captures) és al repositori de GitHub i no s'inclou al paquet de lliurament.
 
 Verificació a producció amb un navegador real (portada, `api/health`, login, cicle complet de préstec i devolució, vista mòbil): captures a [`docs/captures/produccio/`](docs/captures/produccio/). Les proves de seguretat, a [`docs/seguretat.md`](docs/seguretat.md).
 

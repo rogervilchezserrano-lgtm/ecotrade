@@ -65,7 +65,7 @@ Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com
 | Saneament a la capa de negoci | ✅ | `Sanitizer` cridat des dels Services | `SanitizerTest` |
 | Desplegament en hosting compartit | ✅ | https://ecotrade.ifree.page (InfinityFree, PHP 8.4) | Prod: `api/health` ok i portada carregada des d'un navegador real |
 | MPA, aquí SPA | ✅ | Un sol `public/index.html` i router per hash (`public/assets/js/router.js`) | Revisió (rutes, 404, rutes protegides) |
-| SSR, aquí CSR | ✅ | HTML generat al navegador a partir del JSON de l'API | Revisió; `docs/material-informe.md` pregunta 6 |
+| SSR, aquí CSR | ✅ | HTML generat al navegador a partir del JSON de l'API | Revisió (`public/assets/js/`: vistes i components pinten el DOM amb dades de l'API) |
 | DAO | ✅ | `src/DAO/*DAOInterface.php` i `MySQL*DAO.php` | PHPUnit amb DAO en memòria i d'integració amb MySQL |
 | Usabilitat (navegació, prevenció d'errors, feedback) | ✅ | Navbar, modals de confirmació, dates amb `min`, alertes, spinner, estats buits, avís de canvis sense desar | Revisió |
 | Control de versions | ✅ | Git, una branca i un PR per fase, Conventional Commits, `main` protegida | Historial de GitHub |
@@ -148,7 +148,7 @@ Cada afirmació del README s'ha contrastat amb el codi o amb una execució:
 
 | Punt | Estat | Detall |
 |---|---|---|
-| 1. Preguntes respondides | ✅ | Material a `docs/material-informe.md` (preguntes 1 a 7, amb fragments i línies del tag) |
+| 1. Preguntes respondides | ✅ | Material preparat a part (fragments i línies del tag) |
 | 2. URL de producció i de GitHub funcionen des de fora | ✅ | Producció: la portada carrega i `api/health` retorna `bbdd: ok` en un navegador sense sessió (`curl` queda bloquejat pel sistema anti-bots d'InfinityFree, ja documentat). GitHub: `https://github.com/rogervilchezserrano-lgtm/ecotrade` retorna 200 sense autenticar |
 | 3. Professorat convidat | ✅ | `gh api repos/.../invitations`: dues invitacions pendents amb permís d'escriptura (usuaris `rvomer` i `AnaCC-UAB`, creades el 26/12/2026 a les 10:43 UTC). Cal que les acceptin; `gh` no pot associar cada compte amb el correu de l'invitat |
 | 4. ZIP amb tot el codi | ✅ | `EcoTrade-entrega.zip` generat amb `git archive` des del tag v1.0.1, sense fitxers d'entorn |
