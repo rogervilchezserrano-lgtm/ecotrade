@@ -2,3 +2,6 @@
 *.png binary
 *.jpg binary
 *.ico binary
+
+# La documentacio addicional no va al paquet de lliurament (continua a GitHub)
+docs/ export-ignore
