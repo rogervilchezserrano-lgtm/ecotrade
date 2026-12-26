@@ -1,4 +1,7 @@
 // Utilitats de presentacio: escapat, alertes i spinner.
+import { icona } from './components/icones.js';
+
+const ICONES_ALERTA = { success: 'check', danger: 'alerta', warning: 'alerta', info: 'info' };
 
 /**
  * Escapa text abans d'inserir-lo en HTML. Ara mateix tot el que ve de l'API es pinta amb textContent / el() (dom.js)
@@ -32,7 +35,7 @@ export function mostrarAlerta(tipus, missatge, mil = 6000) {
     tancar.setAttribute('aria-label', 'Tanca l\'alerta');
     tancar.addEventListener('click', () => alerta.remove());
 
-    alerta.append(text, tancar);
+    alerta.append(icona(ICONES_ALERTA[tipus] ?? 'info', 'ico alerta-ico'), text, tancar);
     contenidor.appendChild(alerta);
 
     if (mil > 0) {

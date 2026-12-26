@@ -214,3 +214,32 @@ main p a:not(.btn), main li a:not(.btn), .footer-eco a { text-decoration: underl
 .cat-tessel { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .9rem; padding: 1rem; border-radius: .875rem; background: var(--c-bg); color: var(--c-ink); font-weight: 700; min-height: 7rem; }
 .cat-tessel .ico { width: 2.3rem; height: 2.3rem; }
 .estat-servei { color: var(--eco-gris); }
+
+/* Titols h1 unificats a totes les vistes */
+#contingut h1 { font-size: clamp(1.65rem, 1.35rem + 1.2vw, 2.15rem); font-weight: 700; line-height: 1.15; color: var(--eco-verd-fosc) !important; letter-spacing: -.005em; }
+#contingut .heroi h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem); font-weight: 800; line-height: 1.08; }
+
+/* Camps blancs amb foco verd (vora 4.5:1 sobre blanc) */
+.form-control, .form-select { background-color: #fff; border: 1.5px solid #6b7a72; border-radius: .625rem; padding: .55rem .8rem; }
+.form-select { padding-right: 2.25rem; }
+.form-control:focus, .form-select:focus { border-color: var(--eco-verd); box-shadow: 0 0 0 .2rem rgba(31, 111, 67, .22); }
+.form-control:focus-visible, .form-select:focus-visible { outline: 3px solid var(--eco-verd); outline-offset: 1px; }
+.form-control.is-invalid:focus, .form-select.is-invalid:focus { box-shadow: 0 0 0 .2rem rgba(176, 42, 55, .22); }
+.form-control.is-invalid:focus-visible, .form-select.is-invalid:focus-visible { outline-color: #b02a37; }
+.form-label { font-weight: 600; }
+
+/* Vermell de perill unificat (6.5:1 sobre blanc) */
+.btn-danger { --bs-btn-bg: #b02a37; --bs-btn-border-color: #b02a37; --bs-btn-hover-bg: #8c1f2a; --bs-btn-hover-border-color: #8c1f2a;
+    --bs-btn-active-bg: #8c1f2a; --bs-btn-active-border-color: #8c1f2a; --bs-btn-disabled-bg: #b02a37; --bs-btn-disabled-border-color: #b02a37; }
+.text-danger-eco { color: #b02a37; }
+.modal-perill .modal-content { border-top: 5px solid #b02a37; border-radius: .875rem; }
+.modal-perill .modal-header { border-bottom-color: #f3d4d7; }
+
+/* Alertes amb icona: a baix al mobil (no tapen la navegacio ni els titols) */
+.alertes-contenidor { top: auto; bottom: 1rem; }
+@media (min-width: 768px) { .alertes-contenidor { top: 4.5rem; bottom: auto; } }
+.alertes-contenidor .alert { display: flex; align-items: center; gap: .6rem; font-weight: 500; border-width: 0 0 0 5px; border-radius: .625rem; padding-right: 3rem; }
+.alertes-contenidor .alert .alerta-ico { width: 1.35rem; height: 1.35rem; }
+.alertes-contenidor .alert-success { background: #e3f4e8; color: #0f4a26; border-color: #1f6f43; }
+.alertes-contenidor .alert-danger { background: #fdecec; color: #7f1d1d; border-color: #9b1c1c; }
+.alertes-contenidor .alert-warning { border-color: #8a5a00; }

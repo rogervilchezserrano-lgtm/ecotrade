@@ -1,6 +1,7 @@
 // Modal de confirmacio accessible basat en Bootstrap Modal (focus atrapat, Esc tanca).
 // Retorna una promesa: true si es confirma, false si es cancel·la o es tanca.
 import { el } from '../dom.js';
+import { icona } from './icones.js';
 
 let comptador = 0;
 
@@ -18,12 +19,12 @@ export function confirmar({ titol, missatge, textConfirmar = 'Confirma', textCan
             text: textConfirmar,
         });
         const modalEl = el('div', {
-            class: 'modal fade', tabindex: '-1', role: 'dialog', 'aria-labelledby': idTitol, 'aria-describedby': idCos, 'aria-modal': 'true',
+            class: `modal fade${perill ? ' modal-perill' : ''}`, tabindex: '-1', role: 'dialog', 'aria-labelledby': idTitol, 'aria-describedby': idCos, 'aria-modal': 'true',
         },
         el('div', { class: 'modal-dialog modal-dialog-centered' },
             el('div', { class: 'modal-content' },
                 el('div', { class: 'modal-header' },
-                    el('h2', { class: 'modal-title h5', id: idTitol, text: titol }),
+                    el('h2', { class: 'modal-title h5 d-flex align-items-center gap-2', id: idTitol }, perill ? icona('alerta', 'ico text-danger-eco') : null, titol),
                     el('button', { type: 'button', class: 'btn-close', 'data-bs-dismiss': 'modal', 'aria-label': 'Tanca' })),
                 el('div', { class: 'modal-body', id: idCos, text: missatge }),
                 el('div', { class: 'modal-footer' },
