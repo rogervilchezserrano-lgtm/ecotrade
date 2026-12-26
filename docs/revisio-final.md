@@ -26,7 +26,7 @@ Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com
 | Formularis per crear i modificar | ✅ | `views/recurs-form.js` (crear i editar), `views/perfil.js`, `views/admin.js` (categories) | E2E escenari 2; Revisió |
 | Opció d'eliminar | ✅ | `DELETE api/recursos/{id}` (`src/Services/RecursService.php:204`): físic o baixa lògica; categories; baixa de persona | PHPUnit (`RecursServiceTest`); E2E (modal, esborrat físic, baixa lògica, rebuig amb préstec actiu); Revisió |
 | Consultes que relacionen diverses taules | ✅ | JOIN de préstecs amb recurs, categoria i les dues persones: `src/DAO/MySQLPrestecDAO.php:18`; catàleg amb categoria i propietari/ària: `src/DAO/MySQLRecursDAO.php` | Tests d'integració; vista «Els meus préstecs» |
-| Missatges d'operacions fetes i d'errors | ✅ | `public/assets/js/ui.js:20` (`role="alert"`), regió `aria-live` a `public/index.html:45`, errors per camp a `forms.js:140` | E2E (`alert-success`, `alert-danger`); Revisió: alerta verda o vermella a cada acció |
+| Missatges d'operacions fetes i d'errors | ✅ | `public/assets/js/ui.js:23` (`role="alert"`), regió `aria-live` a `public/index.html:45`, errors per camp a `forms.js:140` | E2E (`alert-success`, `alert-danger`); Revisió: alerta verda o vermella a cada acció |
 
 ## 2. Enunciat: lògica de negoci
 
@@ -43,7 +43,7 @@ Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com
 | Gestió d'errors de connexió i de consulta | ✅ | `src/Core/ErrorHandler.php` (log amb `error_log`, 503 amable si cau la BBDD, `display_errors = 0`) | `ControllersTest`/`CoreTest`; Fase 4: 503 simulat a l'aplicació |
 | No mostrar informació sensible ni tècnica | ✅ | Mai `password_hash` (`Usuari::aArray`); correu només per a la mateixa persona i admin; errors genèrics | PHPUnit; `docs/seguretat.md` (proves a local i producció) |
 | SQL parametritzat | ✅ | PDO amb `ERRMODE_EXCEPTION` i `EMULATE_PREPARES = false` (`src/Core/Database.php:44-46`); sentències preparades a tots els DAO | Lectura de tots els DAO; intents d'injecció a `docs/seguretat.md` |
-| Prevenció d'XSS | ✅ | Tot el text extern amb `textContent` o `el()` (`public/assets/js/dom.js:7`); `escapeHtml` (`ui.js:7`); CSP a `public/.htaccess:9` | Revisió: cap `innerHTML` amb dades externes (l'únic és el spinner estàtic); prova d'atac XSS a `docs/seguretat.md` |
+| Prevenció d'XSS | ✅ | Tot el text extern amb `textContent` o `el()` (`public/assets/js/dom.js:7`); `escapeHtml` (`ui.js:10`); CSP a `public/.htaccess:9` | Revisió: cap `innerHTML` amb dades externes (l'únic és el spinner estàtic); prova d'atac XSS a `docs/seguretat.md` |
 | CSRF i cabeceres | ✅ | `src/Core/Csrf.php:50` (`hash_equals`); `X-Frame-Options`, `nosniff`, HSTS i CSP a `public/.htaccess` | PHPUnit (`CoreTest`); proves d'atac |
 
 ## 4. Enunciat: tecnologies
