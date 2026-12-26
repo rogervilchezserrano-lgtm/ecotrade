@@ -602,6 +602,37 @@ def recorregut(browser, base: str, prod: bool, out: Path, ample: int, admin_clau
     ctx2.close()
 
 
+def llançar_navegador(p):
+    """Obre Chromium. Si el predeterminat no arrenca, prova variants i navegadors del sistema i explica el motiu."""
+    intents = [
+        ("Chromium de Playwright", {}),
+        ("Chromium sense GPU", {"args": ["--disable-gpu", "--disable-dev-shm-usage"]}),
+        ("Chromium sense sandbox", {"args": ["--no-sandbox", "--disable-gpu"]}),
+        ("Microsoft Edge del sistema", {"channel": "msedge"}),
+        ("Google Chrome del sistema", {"channel": "chrome"}),
+    ]
+    errors = []
+    for nom, opcions in intents:
+        try:
+            br = p.chromium.launch(**opcions)
+            if errors:
+                print(f"Navegador obert amb: {nom}", flush=True)
+            return br
+        except Exception as e:  # noqa: BLE001
+            errors.append((nom, f"{type(e).__name__}: {e}".strip() or repr(e)))
+    import platform
+    import shutil
+    print("\nNo s'ha pogut obrir cap navegador. Diagnostic:", file=sys.stderr)
+    print(f"  Python {platform.python_version()} a {sys.executable}", file=sys.stderr)
+    print(f"  Executable de Chromium: {p.chromium.executable_path} (existeix: {os.path.exists(p.chromium.executable_path)})", file=sys.stderr)
+    print(f"  PLAYWRIGHT_BROWSERS_PATH={os.environ.get('PLAYWRIGHT_BROWSERS_PATH')!r}  LOCALAPPDATA={os.environ.get('LOCALAPPDATA')!r}", file=sys.stderr)
+    print(f"  Edge: {shutil.which('msedge')}  Chrome: {shutil.which('chrome')}", file=sys.stderr)
+    for nom, e in errors:
+        print(f"  - {nom}: {e[:300] or '(missatge buit)'}", file=sys.stderr)
+    print("  Per veure el detall: $env:DEBUG='pw:browser*'  i torna a executar-ho.", file=sys.stderr)
+    sys.exit(2)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
@@ -614,7 +645,7 @@ def main() -> int:
     admin_email = os.environ.get("ECOTRADE_ADMIN_EMAIL", "admin@ecotrade.cat")
     out = Path(a.out)
     with sync_playwright() as p:
-        br = p.chromium.launch()
+        br = llançar_navegador(p)
         for w in [int(x) for x in a.widths.split(",")]:
             print(f"=== Amplada {w}px ===", flush=True)
             recorregut(br, base, a.prod, out, w, admin_clau, admin_email)
