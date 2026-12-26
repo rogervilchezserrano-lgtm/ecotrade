@@ -1,7 +1,7 @@
 # Revisió final abans del lliurament: matriu de traçabilitat
 
 Data: 26/12/2026. Llegenda: ✅ compleix, ⚠️ compleix amb una nota o amb una part pendent de verificar, ❌ no compleix.
-Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com s'ha comprovat» indica la prova: **PHPUnit** (380 tests), **E2E** (14 proves de Playwright a `tests/e2e`), **Revisió** (el recorregut complet de `tools/revisio_funcional.py` a 375, 768 i 1280 px: 129 passos correctes a local), **Prod** (prova al servidor real) o **Lectura** (revisió del codi).
+Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com s'ha comprovat» indica la prova: **PHPUnit** (380 tests), **E2E** (14 proves de Playwright a `tests/e2e`), **Revisió** (el recorregut complet de `tools/revisio_funcional.py` a 375, 768 i 1280 px: 129 passos correctes a local i 129 a producció), **Prod** (prova al servidor real) o **Lectura** (revisió del codi).
 
 ## Resultat de la revisió
 
@@ -12,7 +12,7 @@ Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com
   4. **Resposta HTML en lloc de JSON.** Quan la cookie `__test` del desafiament anti-bots d'InfinityFree caduca, l'API respon 200 amb HTML i l'aplicació quedava trencada. Ara `api.js` recarrega la pàgina una sola vegada perquè el navegador resolgui el desafiament i, si persisteix, mostra «Torna-ho a provar» sense bucle (`public/assets/js/api.js`). Dues proves E2E noves.
   5. Comentari desfasat de `database/schema.sql` (parlava de `CURDATE()`; «avui» és un paràmetre injectat) i codificació trencada a `docs/accessibilitat.md`.
   6. El Gantt inclou la revisió final i la versió v1.0.1.
-- Pendents, no de codi: el text del RNF04 de la Fase I i el final del RNF03 (vegeu el bloc 8), la prova a producció (vegeu «Prova funcional a producció») i l'autoavaluació.
+- Pendent, no de codi: l'autoavaluació (la fa la persona autora).
 
 ## 1. Enunciat: requisits obligatoris
 
@@ -107,8 +107,8 @@ Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com
 | RNF05 Temps de càrrega inferior a 2 s | ✅ | `docs/accessibilitat.md`: LCP entre 0,45 s i 0,64 s a escriptori i 1,57 s a mòbil estrangulat | Lighthouse (Fase 4); a producció la portada carrega i `api/health` respon |
 | RNF01 Arquitectura: 3 capes estrictes amb POO | ✅ | Bloc 1 (3 capes) i bloc 4; classes, interfícies i `declare(strict_types=1)` a `src/` | PHPStan nivell 9; lectura; tests de Services amb DAO falsos |
 | RNF02 Usabilitat i disseny responsiu (escriptori, tauleta, mòbil; mobile-first) | ✅ | `public/assets/css/app.css`, navbar plegable per sota de 992 px, graella de 1, 2 o 3-4 columnes, taules de préstecs que passen a targetes | Revisió a 375, 768 i 1280 px (sense scroll horitzontal); E2E a 375 px; captures |
-| RNF03 Accessibilitat i ètica (contrast, `<label>` associades, navegació amb teclat) | ✅ | `docs/accessibilitat.md`: contrasts calculats, `label for` a tots els camps, «Salta al contingut», focus visible, pestanyes amb fletxes | Lighthouse 100/100; Revisió: login complet només amb teclat, Maj+Tab fins a «Salta al contingut», focus a l'`h1` en canviar de ruta. El text rebut s'acaba a «navegació…» i cal confirmar-ne el final |
-| RNF04 | ⚠️ | No s'ha rebut el text d'aquest requisit | Pendent |
+| RNF03 Accessibilitat i ètica (contrast, `<label>` associades, navegació per teclat, llenguatge inclusiu) | ✅ | `docs/accessibilitat.md`: contrasts calculats, `label for` a tots els camps, «Salta al contingut», focus visible, pestanyes amb fletxes. Llenguatge inclusiu: «persona usuària», «propietari/ària», «Persones usuàries», «sol·licitant» | Lighthouse 100/100; Revisió: login complet només amb teclat, Maj+Tab fins a «Salta al contingut», focus a l'`h1` en canviar de ruta |
+| RNF04 Seguretat (contrasenyes xifrades, entrades saneades contra XSS, sentències preparades contra SQLi) | ✅ | `password_hash`/`password_verify` (`AuthService.php:66`, `:107`); `Sanitizer` i `textContent`/`el()` (`dom.js:7`); PDO preparat (`Database.php:44-46`) | PHPUnit; `docs/seguretat.md` (SQLi i XSS a local i producció) |
 | Escenari 1 de Laura Vila (demanar el trepant, alerta verda, retorn) | ✅ | Dades de prova i `tests/e2e/test_fluxos.py` | E2E; Revisió (mateix flux amb una persona de prova) |
 | Escenari 2 de Laura Vila (publicar el trípode) | ✅ | Idem | E2E |
 | Model de dades: 4 taules, PK, FK, restriccions i eliminació | ✅ | `database/schema.sql`; README «Model de dades» | Tests d'integració; lectura |
@@ -156,6 +156,10 @@ Cada afirmació del README s'ha contrastat amb el codi o amb una execució:
 
 ## Prova funcional a producció
 
-La prova completa amb navegador real és `tools/revisio_funcional.py` (la mateixa que s'ha passat a local, 129 passos a 375, 768 i 1280 px). A producció s'executa amb comptes de prova nous (`revisio-...@exemple.invalid`) que el mateix script dona de baixa, i amb els recursos de prova eliminats. Els resultats i les captures són a `docs/captures/revisio/`.
+Executada el 26/12/2026 contra https://ecotrade.ifree.page amb `tools/revisio_funcional.py --prod` i un navegador real (Microsoft Edge del sistema, via Playwright), a 375, 768 i 1280 px: **129 passos correctes de 129**. Les 150 captures són a [`docs/captures/revisio/`](captures/revisio/) (prefix = amplada, número d'ordre i nom del pas).
 
-Estat: vegeu la secció següent un cop feta l'execució.
+Cada amplada recorre: portada, ruta protegida, 404, teclat; registre (validació, contrasenyes diferents, correu repetit); login incorrecte, login amb teclat, logout; catàleg (filtres, cerca, estat buit, paginació), detall; crear, editar i eliminar un recurs (esborrat físic); segona persona que demana un recurs, error en eliminar-lo amb préstec actiu, devolució i baixa lògica; escenari 1, límit de 3 préstecs actius; sessió caducada; perfil (dades, contrasenya, baixa amb préstecs actius rebutjada); administració (accés denegat a una persona no admin, categories, desactivar amb préstecs rebutjat, tots els préstecs amb un de retardat); retorn dels préstecs, desactivar i reactivar, i baixa definitiva.
+
+Una primera execució va donar 96 correctes de 129. La causa era del script, no de l'aplicació: per simular la sessió caducada esborrava també la cookie `__test` del sistema anti-bots d'InfinityFree i l'API passava a respondre HTML. Això va portar a fer l'aplicació robusta davant d'aquest cas (recarrega una vegada o mostra «Torna-ho a provar») i a esborrar només la cookie de sessió al script.
+
+Després de cada execució es va netejar la BBDD amb un SQL i es va comprovar que quedava com el seed: `usuaris` 6, `categories` 6, `recursos` 17, `prestecs` 7, `intents_login` 0 i cap persona `revisio-...`.
