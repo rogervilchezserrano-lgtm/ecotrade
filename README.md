@@ -286,7 +286,7 @@ A més: CSRF a tota petició no GET, control d'accés per rol i propietat, lími
 | `composer test` | PHPUnit complet (380 tests): unitaris més integració |
 | `composer test:unit` | Només `tests/Unit` (Services, Core i controllers amb DAO falsos en memòria; no necessita BBDD) |
 | `composer test:integration` | Només `tests/Integration` (DAO MySQL i Services sobre la BBDD de proves) |
-| `composer test:e2e` | 12 proves de punta a punta amb Playwright (`tests/e2e`) |
+| `composer test:e2e` | 14 proves de punta a punta amb Playwright (`tests/e2e`) |
 | `composer stan` | PHPStan, nivell 9, sense baseline |
 | `composer lint` | `php -l` a tots els fitxers PHP |
 | `composer check` | `lint` + `stan` + `test` + `test:e2e` |
@@ -355,7 +355,7 @@ L'aplicació de partida és un monòlit MPA amb renderitzat al servidor, amb la 
 | **3 capes i DAO** | Presentació, Negoci (Services) i Persistència (DAO amb PDO, interfícies i sentències preparades); només els DAO tenen SQL |
 | **Autenticació i autorització** | Sessió PHP amb cookie `HttpOnly`/`SameSite`/`Secure`, bcrypt, regeneració d'id, límit d'intents persistent; rol i propietat comprovats al Service |
 | **Seguretat de dades** | Validació i saneament a cada capa, CSRF, capçaleres (CSP, HSTS...), errors genèrics i proves d'atac documentades |
-| **Tests** | 380 tests PHPUnit (unitaris amb DAO falsos i d'integració sobre MySQL) i 12 proves E2E amb Playwright |
+| **Tests** | 380 tests PHPUnit (unitaris amb DAO falsos i d'integració sobre MySQL) i 14 proves E2E amb Playwright |
 | **PHPStan** | Nivell 9 sense baseline |
 | **CI/CD** | GitHub Actions: CI (lint, PHPStan, PHPUnit, E2E) i desplegament automàtic per FTP a InfinityFree després d'un CI en verd |
 | **Control de versions** | Una branca i un PR per fase, Conventional Commits i protecció de la branca `main` (PR i CI obligatoris, també per als administradors, sense force-push) |

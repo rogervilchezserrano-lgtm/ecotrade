@@ -37,6 +37,7 @@ class Ctx:
     def __init__(self, base: str, prod: bool, out: Path, ample: int, etiqueta: str):
         self.base, self.prod, self.out, self.ample, self.etiqueta = base, prod, out, ample, etiqueta
         self.n = 0
+        self.recup: dict = {}  # pagina -> funcio que deixa la sessio com ha d'estar si un pas ha fallat
 
     def shot(self, pg: Page, nom: str, full: bool = False) -> None:
         self.n += 1
@@ -60,6 +61,12 @@ def pas(c: Ctx, pg: Page, nom: str):
             c.shot(pg, "ERROR-" + re.sub(r"\W+", "-", nom)[:40])
         except Exception:  # noqa: BLE001
             pass
+        rec = c.recup.get(pg)
+        if rec:  # que un fallo no arrossegui els passos seguents
+            try:
+                rec()
+            except Exception as e2:  # noqa: BLE001
+                print(f"      (no s'ha pogut recuperar la sessio: {str(e2).splitlines()[0][:120] if str(e2) else repr(e2)})", flush=True)
 
 
 def obrir_pagina(browser, c: Ctx, ample: int):
@@ -213,6 +220,27 @@ def tornar(pg: Page, c: Ctx, titol: str, pestanya: str, captures: bool = False) 
     expect(alerta(pg, "success", "retornat").first).to_be_visible()
 
 
+def assegurar_sessio(pg: Page, c: Ctx, email: str, claus: list) -> None:
+    """Despres d'un pas fallit: recarrega (descarta modals i estats a mitges) i, si no hi ha sessio, torna a entrar."""
+    pg.evaluate("window.onbeforeunload = null")
+    pg.goto(c.base + "/#/cataleg")
+    pg.reload()
+    pg.wait_for_load_state("networkidle")
+    pg.locator("h1").first.wait_for()
+    st, d = api(pg, "GET", "auth/me")
+    if st == 200 and isinstance(d, dict) and d.get("data"):
+        return
+    for clau in claus:
+        tk = api(pg, "GET", "auth/csrf")[1]["data"]["token"]
+        st, _ = api(pg, "POST", "auth/login", {"email": email, "contrasenya": clau}, tk)
+        if st == 200:
+            pg.reload()
+            pg.wait_for_load_state("networkidle")
+            return
+        if st != 401:
+            break
+
+
 def recurs_disponibles(pg: Page, excloure_propietari: str, n: int) -> list[dict]:
     st, d = api(pg, "GET", "recursos?estat=disponible&per_page=50")
     assert st == 200, f"GET recursos {st}"
@@ -287,6 +315,8 @@ def recorregut(browser, base: str, prod: bool, out: Path, ample: int, admin_clau
         sortir(pg, c)
         c.shot(pg, "logout")
         iniciar(pg, c, emailT, clauT)
+    credT = [clauT]
+    c.recup[pg] = lambda: assegurar_sessio(pg, c, emailT, credT)
 
     # ------------------------------------------------------------- cataleg
     with pas(c, pg, "Cataleg: targetes, sense scroll horitzontal"):
@@ -393,6 +423,7 @@ def recorregut(browser, base: str, prod: bool, out: Path, ample: int, admin_clau
     with pas(c, pg2, "Segona persona: registre, login i demana el recurs B (alerta verda)"):
         registrar_persona(pg2, c, nomU, emailU, clauU)
         iniciar(pg2, c, emailU, clauU)
+        c.recup[pg2] = lambda: assegurar_sessio(pg2, c, emailU, [clauU])
         sollicitar(pg2, c, idB, captures=False)
         expect(alerta(pg2, "success", "Préstec registrat").first).to_be_visible()
         expect(pg2.locator(".badge-estat", has_text="Prestat")).to_be_visible()
@@ -446,7 +477,8 @@ def recorregut(browser, base: str, prod: bool, out: Path, ample: int, admin_clau
 
     # ------------------------------------------------------------- sessio caducada
     with pas(c, pg, "Sessio caducada: sense cookie, l'accio porta a login amb avis"):
-        pg.context.clear_cookies()
+        # Nomes la cookie de sessio d'EcoTrade: la cookie __test del desafiament anti-bots d'InfinityFree s'ha de conservar.
+        pg.context.clear_cookies(name="ecotrade_sid")
         anar(pg, c, "/cataleg")
         pg.wait_for_timeout(1500)
         pg.locator("#filtre-q, #email").first.wait_for()
@@ -467,6 +499,8 @@ def recorregut(browser, base: str, prod: bool, out: Path, ample: int, admin_clau
         expect(alerta(pg, "success", "dades s'han desat").first).to_be_visible()
         c.shot(pg, "perfil-dades-desades")
     with pas(c, pg, "Perfil: canviar contrasenya (error amb l'actual incorrecta i exit)"):
+        clauT_vella = clauT
+        credT[:] = [clauT, clauT2]  # si el pas falla despres del canvi, es prova amb les dues
         pg.get_by_label("Contrasenya actual").fill("no-es-aquesta")
         pg.get_by_label("Contrasenya nova", exact=True).fill(clauT2)
         pg.get_by_label("Repeteix la contrasenya nova").fill(clauT2)
@@ -477,6 +511,7 @@ def recorregut(browser, base: str, prod: bool, out: Path, ample: int, admin_clau
         pg.get_by_role("button", name="Canvia la contrasenya").click()
         expect(alerta(pg, "success", "contrasenya s'ha canviat").first).to_be_visible()
         clauT = clauT2
+        credT[:] = [clauT2, clauT_vella]
     with pas(c, pg, "Perfil: baixa amb prestecs actius dona error"):
         anar(pg, c, "/perfil")
         pg.get_by_role("button", name="Dóna'm de baixa").click()
@@ -495,6 +530,7 @@ def recorregut(browser, base: str, prod: bool, out: Path, ample: int, admin_clau
         nom_cat = f"Revisio {etiqueta}"
         with pas(c, pg3, "Admin: login i enllac Administracio visible nomes per a admin"):
             iniciar(pg3, c, admin_email, admin_clau)
+            c.recup[pg3] = lambda: assegurar_sessio(pg3, c, admin_email, [admin_clau])
             obrir_menu(pg3, c)
             expect(pg3.get_by_role("link", name=re.compile("Administració"))).to_be_visible()
             pg3.keyboard.press("Escape")
@@ -577,6 +613,8 @@ def recorregut(browser, base: str, prod: bool, out: Path, ample: int, admin_clau
         with pas(c, pg, "Despres de reactivar, la persona pot tornar a entrar"):
             iniciar(pg, c, emailT, clauT)
         ctx3.close()
+    c.recup.pop(pg, None)  # despres de la baixa no s'ha de tornar a entrar
+    c.recup.pop(pg2, None)
     with pas(c, pg, "Perfil: baixa definitiva sense prestecs (alerta verda) i login posterior dona 403"):
         anar(pg, c, "/perfil")
         pg.get_by_role("button", name="Dóna'm de baixa").click()
@@ -602,6 +640,37 @@ def recorregut(browser, base: str, prod: bool, out: Path, ample: int, admin_clau
     ctx2.close()
 
 
+def llançar_navegador(p):
+    """Obre Chromium. Si el predeterminat no arrenca, prova variants i navegadors del sistema i explica el motiu."""
+    intents = [
+        ("Chromium de Playwright", {}),
+        ("Chromium sense GPU", {"args": ["--disable-gpu", "--disable-dev-shm-usage"]}),
+        ("Chromium sense sandbox", {"args": ["--no-sandbox", "--disable-gpu"]}),
+        ("Microsoft Edge del sistema", {"channel": "msedge"}),
+        ("Google Chrome del sistema", {"channel": "chrome"}),
+    ]
+    errors = []
+    for nom, opcions in intents:
+        try:
+            br = p.chromium.launch(**opcions)
+            if errors:
+                print(f"Navegador obert amb: {nom}", flush=True)
+            return br
+        except Exception as e:  # noqa: BLE001
+            errors.append((nom, f"{type(e).__name__}: {e}".strip() or repr(e)))
+    import platform
+    import shutil
+    print("\nNo s'ha pogut obrir cap navegador. Diagnostic:", file=sys.stderr)
+    print(f"  Python {platform.python_version()} a {sys.executable}", file=sys.stderr)
+    print(f"  Executable de Chromium: {p.chromium.executable_path} (existeix: {os.path.exists(p.chromium.executable_path)})", file=sys.stderr)
+    print(f"  PLAYWRIGHT_BROWSERS_PATH={os.environ.get('PLAYWRIGHT_BROWSERS_PATH')!r}  LOCALAPPDATA={os.environ.get('LOCALAPPDATA')!r}", file=sys.stderr)
+    print(f"  Edge: {shutil.which('msedge')}  Chrome: {shutil.which('chrome')}", file=sys.stderr)
+    for nom, e in errors:
+        print(f"  - {nom}: {e[:300] or '(missatge buit)'}", file=sys.stderr)
+    print("  Per veure el detall: $env:DEBUG='pw:browser*'  i torna a executar-ho.", file=sys.stderr)
+    sys.exit(2)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
@@ -614,7 +683,7 @@ def main() -> int:
     admin_email = os.environ.get("ECOTRADE_ADMIN_EMAIL", "admin@ecotrade.cat")
     out = Path(a.out)
     with sync_playwright() as p:
-        br = p.chromium.launch()
+        br = llançar_navegador(p)
         for w in [int(x) for x in a.widths.split(",")]:
             print(f"=== Amplada {w}px ===", flush=True)
             recorregut(br, base, a.prod, out, w, admin_clau, admin_email)

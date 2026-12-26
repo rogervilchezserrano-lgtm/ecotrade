@@ -29,6 +29,23 @@ export function alSessioCaducada(funcio) {
     alCaducar = funcio;
 }
 
+const CLAU_RECARREGA = 'ecotrade:recarrega-desafiament';
+
+/** Marca que ja s'ha recarregat per un desafiament anti-bots. Retorna false si ja s'havia fet (o no es pot recordar). */
+function marcarRecarrega() {
+    try {
+        if (sessionStorage.getItem(CLAU_RECARREGA) === '1') { return false; }
+        sessionStorage.setItem(CLAU_RECARREGA, '1');
+        return true;
+    } catch {
+        return false; // sense sessionStorage no es pot garantir que no hi hagi bucle
+    }
+}
+
+function netejarRecarrega() {
+    try { sessionStorage.removeItem(CLAU_RECARREGA); } catch { /* res a netejar */ }
+}
+
 export async function api(metode, cami, cos = null) {
     metode = metode.toUpperCase();
     const capcaleres = { Accept: 'application/json' };
@@ -60,7 +77,17 @@ export async function api(metode, cami, cos = null) {
     let dades = null;
     try {
         dades = await resposta.json();
+        netejarRecarrega();
     } catch {
+        if (resposta.ok && (resposta.headers.get('content-type') || '').includes('text/html')) {
+            // Una resposta 200 en HTML en lloc de JSON: el desafiament anti-bots del hosting (la seva cookie ha caducat).
+            // Es recarrega la pagina una sola vegada perque el navegador el resolgui; si persisteix, error amable.
+            if (marcarRecarrega()) {
+                window.location.reload();
+                return new Promise(() => {}); // la pagina s'esta recarregant: no continuïs
+            }
+            throw new ApiError(0, 'No hem pogut carregar les dades perquè el servidor ha demanat una comprovació de seguretat. Torna-ho a provar.');
+        }
         throw new ApiError(resposta.status || 500, resposta.status === 503
             ? 'El servei no està disponible ara mateix. Torna-ho a provar d\'aquí a una estona.'
             : 'El servidor ha enviat una resposta no vàlida.');

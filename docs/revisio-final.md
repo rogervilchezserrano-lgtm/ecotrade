@@ -1,7 +1,7 @@
 # Revisió final abans del lliurament: matriu de traçabilitat
 
 Data: 26/12/2026. Llegenda: ✅ compleix, ⚠️ compleix amb una nota o amb una part pendent de verificar, ❌ no compleix.
-Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com s'ha comprovat» indica la prova: **PHPUnit** (380 tests), **E2E** (12 proves de Playwright a `tests/e2e`), **Revisió** (el recorregut complet de `tools/revisio_funcional.py` a 375, 768 i 1280 px: 129 passos correctes a local), **Prod** (prova al servidor real) o **Lectura** (revisió del codi).
+Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com s'ha comprovat» indica la prova: **PHPUnit** (380 tests), **E2E** (14 proves de Playwright a `tests/e2e`), **Revisió** (el recorregut complet de `tools/revisio_funcional.py` a 375, 768 i 1280 px: 129 passos correctes a local), **Prod** (prova al servidor real) o **Lectura** (revisió del codi).
 
 ## Resultat de la revisió
 
@@ -9,9 +9,10 @@ Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com
   1. **Login després d'una sessió destruïda.** Si una persona és desactivada mentre navega, el catàleg llança dues peticions alhora; cada 401 destrueix la sessió i envia `Set-Cookie`, i la resposta tardana podia esborrar la cookie nova. El primer intent d'inici de sessió fallava amb «La sessió ha caducat o la petició no és vàlida». Ara `login()` renova el token CSRF abans d'enviar les credencials (`public/assets/js/auth.js:31`). Detectat pel recorregut de revisió; es comprova amb el pas «Compte desactivat: la sessió queda tancada (401) i el login dona 403».
   2. **Model de dades al README.** Faltava una secció que justifiqués les PK, FK i la política d'eliminació (requisit de l'enunciat). Afegida amb diagrama ER (`README.md`, «Model de dades»).
   3. **Excepció a «només els DAO tenen SQL».** `Database::ping()` fa un `SELECT 1` per a `api/health`; ara el README ho diu (`src/Core/Database.php:68`).
-  4. Comentari desfasat de `database/schema.sql` (parlava de `CURDATE()`; «avui» és un paràmetre injectat) i codificació trencada a `docs/accessibilitat.md`.
-  5. El Gantt inclou la revisió final i la versió v1.0.1.
-- Pendents, no de codi: els RNF01 a RNF04 de la Fase I (el text no és al repositori, vegeu el bloc 8), la prova a producció (vegeu «Prova funcional a producció») i l'autoavaluació.
+  4. **Resposta HTML en lloc de JSON.** Quan la cookie `__test` del desafiament anti-bots d'InfinityFree caduca, l'API respon 200 amb HTML i l'aplicació quedava trencada. Ara `api.js` recarrega la pàgina una sola vegada perquè el navegador resolgui el desafiament i, si persisteix, mostra «Torna-ho a provar» sense bucle (`public/assets/js/api.js`). Dues proves E2E noves.
+  5. Comentari desfasat de `database/schema.sql` (parlava de `CURDATE()`; «avui» és un paràmetre injectat) i codificació trencada a `docs/accessibilitat.md`.
+  6. El Gantt inclou la revisió final i la versió v1.0.1.
+- Pendents, no de codi: el text del RNF04 de la Fase I i el final del RNF03 (vegeu el bloc 8), la prova a producció (vegeu «Prova funcional a producció») i l'autoavaluació.
 
 ## 1. Enunciat: requisits obligatoris
 
@@ -89,7 +90,7 @@ Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com
 | Ampliació | Estat | On | Com s'ha comprovat |
 |---|---|---|---|
 | PHPStan | ✅ | `phpstan.neon` (nivell 9, sense baseline, sobre `src`, `public/api` i `tests`) | `composer stan`: sense errors; job `PHP` del CI |
-| PHPUnit | ✅ | `tests/Unit` i `tests/Integration`: 380 tests, 1.023 asserts; cobertura de línies 87,4 % (pcov, Fase 5) | `composer test`; 12 E2E amb Playwright |
+| PHPUnit | ✅ | `tests/Unit` i `tests/Integration`: 380 tests, 1.023 asserts; cobertura de línies 87,4 % (pcov, Fase 5) | `composer test`; 14 E2E amb Playwright |
 | CI/CD amb GitHub Actions | ✅ | `.github/workflows/ci.yml` (lint, PHPStan, PHPUnit amb cobertura, E2E) i `deploy.yml` (FTP després del CI en verd) | Execucions de GitHub Actions; `composer check` en verd a local abans de fusionar |
 
 ## 8. Fase I: requisits funcionals, no funcionals, escenaris i model de dades
@@ -104,7 +105,10 @@ Les referències són `fitxer:línia` del codi d'aquesta versió (v1.0.1). «Com
 | RF06 Préstecs (demanar, 2 pestanyes, JOIN, retornar, admin ho veu tot) | ✅ | `PrestecService`, `views/prestecs.js`, `modal-prestec.js` | E2E escenari 1; Revisió: demanar, retornar des de les dues bandes, límit de 3, admin veu «Tots els préstecs» i un retardat |
 | RF07 Feedback (alertes verdes i vermelles amb `role="alert"`/`aria-live`) | ✅ | `ui.js`, `index.html:45` | E2E i Revisió |
 | RNF05 Temps de càrrega inferior a 2 s | ✅ | `docs/accessibilitat.md`: LCP entre 0,45 s i 0,64 s a escriptori i 1,57 s a mòbil estrangulat | Lighthouse (Fase 4); a producció la portada carrega i `api/health` respon |
-| RNF01 a RNF04 | ⚠️ | El text d'aquests requisits no és al repositori i no s'ha pogut contrastar un a un. Les àrees habituals (usabilitat, accessibilitat, seguretat, compatibilitat mòbil) estan cobertes als blocs 1, 3 i 6; cal comprovar-ne la numeració amb el document de la Fase I | Pendent de la persona autora |
+| RNF01 Arquitectura: 3 capes estrictes amb POO | ✅ | Bloc 1 (3 capes) i bloc 4; classes, interfícies i `declare(strict_types=1)` a `src/` | PHPStan nivell 9; lectura; tests de Services amb DAO falsos |
+| RNF02 Usabilitat i disseny responsiu (escriptori, tauleta, mòbil; mobile-first) | ✅ | `public/assets/css/app.css`, navbar plegable per sota de 992 px, graella de 1, 2 o 3-4 columnes, taules de préstecs que passen a targetes | Revisió a 375, 768 i 1280 px (sense scroll horitzontal); E2E a 375 px; captures |
+| RNF03 Accessibilitat i ètica (contrast, `<label>` associades, navegació amb teclat) | ✅ | `docs/accessibilitat.md`: contrasts calculats, `label for` a tots els camps, «Salta al contingut», focus visible, pestanyes amb fletxes | Lighthouse 100/100; Revisió: login complet només amb teclat, Maj+Tab fins a «Salta al contingut», focus a l'`h1` en canviar de ruta. El text rebut s'acaba a «navegació…» i cal confirmar-ne el final |
+| RNF04 | ⚠️ | No s'ha rebut el text d'aquest requisit | Pendent |
 | Escenari 1 de Laura Vila (demanar el trepant, alerta verda, retorn) | ✅ | Dades de prova i `tests/e2e/test_fluxos.py` | E2E; Revisió (mateix flux amb una persona de prova) |
 | Escenari 2 de Laura Vila (publicar el trípode) | ✅ | Idem | E2E |
 | Model de dades: 4 taules, PK, FK, restriccions i eliminació | ✅ | `database/schema.sql`; README «Model de dades» | Tests d'integració; lectura |
@@ -135,7 +139,7 @@ Cada afirmació del README s'ha contrastat amb el codi o amb una execució:
 | Contracte de l'API (taula de rutes) | ✅ | Les 26 rutes de la taula existeixen a `src/routes.php` (comparades una a una); es van provar amb `curl` a cada fase, amb `ControllersTest` i amb els E2E |
 | Decisions de disseny (CSRF, override, límit d'intents, concurrència) | ✅ | Tests i proves de concurrència de la Fase 3 |
 | «Només els DAO tenen SQL» | ⚠️ → ✅ | Excepció de `SELECT 1` documentada |
-| 380 tests PHPUnit, 12 E2E, PHPStan nivell 9 | ✅ | `composer check` en verd en aquesta revisió |
+| 380 tests PHPUnit, 14 E2E, PHPStan nivell 9 | ✅ | `composer check` en verd en aquesta revisió |
 | Lighthouse 100/100 | ✅ | `docs/accessibilitat.md` |
 | «Revisat a 375, 768 i escriptori sense desplaçament horitzontal» | ✅ | El recorregut de revisió comprova `scrollWidth <= innerWidth` a les vistes principals de cada amplada |
 | Verificació a producció amb captures | ✅ | `docs/captures/produccio/` |

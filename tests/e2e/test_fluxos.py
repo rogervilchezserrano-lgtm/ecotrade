@@ -259,3 +259,40 @@ def test_vista_mobil_sense_scroll_horitzontal(browser, base_url):
         page.screenshot(path=str(CAPTURES / "21-mobil-menu.png"))
     finally:
         context.close()
+
+
+# ---------------------------------------------------------------- desafiament anti-bots del hosting
+
+HTML_DESAFIAMENT = "<html><body><script>/* desafiament anti-bots */</script></body></html>"
+
+
+def test_resposta_html_en_lloc_de_json_recarrega_la_pagina_una_vegada(page, base_url):
+    """InfinityFree serveix un desafiament HTML (200) quan caduca la seva cookie: s'ha de recarregar i seguir."""
+    carregues = []
+    page.on("load", lambda: carregues.append(1))
+    estat = {"n": 0}
+
+    def gestor(route):
+        if estat["n"] == 0:
+            estat["n"] += 1
+            route.fulfill(status=200, content_type="text/html", body=HTML_DESAFIAMENT)
+        else:
+            route.continue_()
+
+    page.route("**/api/auth/csrf", gestor)
+    page.goto(f"{base_url}/#/login")
+
+    expect(page.get_by_role("heading", name="Inicia la sessió")).to_be_visible()
+    assert len(carregues) == 2, f"s'esperava 1 recàrrega (2 càrregues) i hi ha {len(carregues)}"
+    assert page.evaluate("sessionStorage.getItem('ecotrade:recarrega-desafiament')") is None
+
+
+def test_si_el_desafiament_persisteix_no_hi_ha_bucle_i_es_mostra_un_error_amable(page, base_url):
+    carregues = []
+    page.on("load", lambda: carregues.append(1))
+    page.route("**/api/**", lambda route: route.fulfill(status=200, content_type="text/html", body=HTML_DESAFIAMENT))
+    page.goto(f"{base_url}/#/login")
+
+    expect(alerta(page, "danger", "Torna-ho a provar").first).to_be_visible()
+    page.wait_for_timeout(1500)
+    assert len(carregues) == 2, f"ha de recarregar una sola vegada i hi ha {len(carregues)} càrregues"
