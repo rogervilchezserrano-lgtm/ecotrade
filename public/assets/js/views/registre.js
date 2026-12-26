@@ -1,5 +1,6 @@
 import { registre } from '../auth.js';
 import { crearCamp, mentreEnvia, mostrarErrorsServidor, validarFormulari, vigilarCanvis } from '../forms.js';
+import { plantillaAcces } from '../components/acces.js';
 import { navegar } from '../router.js';
 import { alertaError, alertaExit } from '../ui.js';
 
@@ -10,8 +11,6 @@ export async function vistaRegistre(params, contenidor) {
 
     const form = document.createElement('form');
     form.noValidate = true;
-    form.className = 'card-eco p-4';
-    form.style.maxWidth = '32rem';
 
     const nom = crearCamp({ id: 'nom', etiqueta: 'Nom', maxlength: 60, autocomplete: 'given-name' });
     const cognoms = crearCamp({ id: 'cognoms', etiqueta: 'Cognoms', maxlength: 100, autocomplete: 'family-name' });
@@ -39,7 +38,7 @@ export async function vistaRegistre(params, contenidor) {
     peu.append(enllac, '.');
 
     form.append(nom.grup, cognoms.grup, email.grup, pass.grup, conf.grup, boto, peu);
-    contenidor.append(h1, form);
+    contenidor.append(plantillaAcces(h1, form, { titol: 'Uneix-te a EcoTrade', text: 'Crea el teu compte en un minut i comparteix amb la comunitat el que no fas servir.' }));
     const vigilant = vigilarCanvis(form);
 
     const regles = (f) => (

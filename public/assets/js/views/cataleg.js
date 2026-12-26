@@ -1,4 +1,5 @@
 import { get } from '../api.js';
+import { estatBuit as estatBuitIcona } from '../components/estat-buit.js';
 import { targetaRecurs } from '../components/targeta-recurs.js';
 import { blocError, el } from '../dom.js';
 import { consultaActual, rutaActual } from '../router.js';
@@ -130,12 +131,12 @@ export async function vistaCataleg(params, contenidor) {
                 canviarFiltres();
                 inputQ.focus();
             });
-            return el('div', { class: 'text-center card-eco p-4' },
-                el('p', { class: 'mb-3', text: 'No hi ha cap recurs que coincideixi amb els filtres.' }), neteja);
+            return estatBuitIcona({ icona: 'cerca', text: 'No hi ha cap recurs que coincideixi amb els filtres.', accio: neteja });
         }
-        return el('div', { class: 'text-center card-eco p-4' },
-            el('p', { class: 'mb-3', text: 'Encara no hi ha cap recurs publicat. Pots ser la primera persona!' }),
-            el('a', { class: 'btn btn-primary', href: '#/recursos/nou', text: 'Publica un recurs' }));
+        return estatBuitIcona({
+            icona: 'generic', text: 'Encara no hi ha cap recurs publicat. Pots ser la primera persona!',
+            accio: el('a', { class: 'btn btn-primary', href: '#/recursos/nou', text: 'Publica un recurs' }),
+        });
     }
 
     function paginacio(actual, total) {

@@ -1,3 +1,5 @@
+import { icona } from '../components/icones.js';
+
 export async function vistaNoTrobada(params, contenidor) {
     const h1 = document.createElement('h1');
     h1.className = 'h2';
@@ -11,5 +13,11 @@ export async function vistaNoTrobada(params, contenidor) {
     enllac.href = '#/';
     enllac.textContent = 'Torna a l\'inici';
 
-    contenidor.append(h1, p, enllac);
+    const caixa = document.createElement('div');
+    caixa.className = 'text-center card-eco p-4 p-md-5 estat-buit';
+    const ico = document.createElement('span');
+    ico.className = 'estat-buit-ico';
+    ico.append(icona('cerca', 'ico'));
+    caixa.append(ico, h1, p, enllac);
+    contenidor.append(caixa);
 }

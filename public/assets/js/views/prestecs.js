@@ -3,6 +3,7 @@
 import { get, put } from '../api.js';
 import { esAdmin, usuariActual } from '../auth.js';
 import { badgePrestec } from '../components/estat.js';
+import { estatBuit as estatBuitIcona } from '../components/estat-buit.js';
 import { confirmar } from '../components/modal-confirmacio.js';
 import { blocError, el, formatData } from '../dom.js';
 import { consultaActual } from '../router.js';
@@ -90,9 +91,9 @@ export async function vistaPrestecs(params, contenidor) {
 
     function estatBuit(pestanya) {
         const missatge = filtre ? 'No hi ha cap préstec amb aquest estat.' : pestanya.buit;
-        return el('div', { class: 'text-center card-eco p-4' },
-            el('p', { class: 'mb-3', text: missatge }),
-            el('a', { class: 'btn btn-primary', href: '#/cataleg', text: 'Explora el catàleg' }));
+        return estatBuitIcona({
+            icona: 'rellotge', text: missatge, accio: el('a', { class: 'btn btn-primary', href: '#/cataleg', text: 'Explora el catàleg' }),
+        });
     }
 
     function potRetornar(p) {
