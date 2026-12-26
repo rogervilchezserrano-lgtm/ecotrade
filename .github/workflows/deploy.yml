@@ -66,9 +66,11 @@ jobs:
       - name: Comprova el contingut del paquet
         run: |
           # Res de desenvolupament ha d'arribar a produccio.
-          for p in tests docs database vendor .github .claude dev-router.php composer.json composer.lock phpunit.xml phpstan.neon README.md; do
+          for p in tests docs database vendor .github dev-router.php composer.json composer.lock phpunit.xml phpstan.neon README.md; do
             if [ -e "build/htdocs/$p" ]; then echo "::error::$p no ha d'anar a produccio"; exit 1; fi
           done
+          # Cap carpeta ni fitxer ocult de desenvolupament (nomes .htaccess).
+          if find build/htdocs -name '.*' ! -name '.htaccess' ! -name '.' | grep -q .; then echo "::error::Hi ha fitxers ocults al paquet"; exit 1; fi
           test -f build/htdocs/index.html
           test -f build/htdocs/api/index.php
           test -f build/htdocs/src/.htaccess

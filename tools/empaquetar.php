@@ -12,8 +12,8 @@ declare(strict_types=1);
  *   htdocs/src/            <- codi PHP, amb .htaccess "Require all denied"
  *   htdocs/config/         <- nomes .htaccess; config.php el genera el workflow de deploy
  *
- * No hi van: tests, docs, database, vendor, .github, .claude, dev-router.php, composer.*,
- * phpunit.xml, phpstan.neon, README ni cap fitxer de desenvolupament, ni config/config.php local.
+ * No hi van: tests, docs, database, vendor, .github, dev-router.php, composer.*,
+ * phpunit.xml, phpstan.neon, README, carpetes o fitxers ocults ni cap fitxer de desenvolupament, ni config/config.php local.
  */
 
 const DENEGAR_TOT = <<<'HT'

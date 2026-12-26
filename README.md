@@ -11,16 +11,17 @@ Projecte 2, Fase II de l'assignatura 104740 Programació d'Aplicacions en Tecnol
 ## Continguts
 
 1. [Arquitectura](#arquitectura)
-2. [Estructura de carpetes](#estructura-de-carpetes)
-3. [Instal·lació local](#installació-local)
-4. [Desplegament a InfinityFree](#desplegament-a-infinityfree)
-5. [Contracte de l'API](#contracte-de-lapi)
-6. [Decisions de disseny](#decisions-de-disseny)
-7. [Seguretat](#seguretat)
-8. [Tests, anàlisi estàtica i CI](#tests-anàlisi-estàtica-i-ci)
-9. [Canvis respecte a la Fase I](#canvis-respecte-a-la-fase-i)
-10. [Ampliacions respecte a l'aplicació base](#ampliacions-respecte-a-laplicació-base)
-11. [Planificació de la Fase II (Gantt)](#planificació-de-la-fase-ii-gantt)
+2. [Model de dades](#model-de-dades)
+3. [Estructura de carpetes](#estructura-de-carpetes)
+4. [Instal·lació local](#installació-local)
+5. [Desplegament a InfinityFree](#desplegament-a-infinityfree)
+6. [Contracte de l'API](#contracte-de-lapi)
+7. [Decisions de disseny](#decisions-de-disseny)
+8. [Seguretat](#seguretat)
+9. [Tests, anàlisi estàtica i CI](#tests-anàlisi-estàtica-i-ci)
+10. [Canvis respecte a la Fase I](#canvis-respecte-a-la-fase-i)
+11. [Ampliacions respecte a l'aplicació base](#ampliacions-respecte-a-laplicació-base)
+12. [Planificació de la Fase II (Gantt)](#planificació-de-la-fase-ii-gantt)
 
 ## Arquitectura
 
@@ -44,7 +45,55 @@ flowchart TB
     FC --> C --> S --> DAO --> DB
 ```
 
-Regla de capes: els controllers només reben la petició, criden els Services i retornen la resposta. Els Services contenen les regles de negoci i el saneament. **Només els DAO tenen SQL.** El JavaScript de presentació no conté regles de negoci, només validació prèvia dels formularis.
+Regla de capes: els controllers només reben la petició, criden els Services i retornen la resposta. Els Services contenen les regles de negoci i el saneament. **Només els DAO tenen SQL** (l'única excepció és el `SELECT 1` de `Database::ping()`, que només comprova que la connexió viu per a `api/health`). El JavaScript de presentació no conté regles de negoci, només validació prèvia dels formularis.
+
+## Model de dades
+
+Cinc taules InnoDB (utf8mb4): quatre del domini, de la Fase I, i una de suport per al límit d'intents. Definició completa a [`database/schema.sql`](database/schema.sql).
+
+```mermaid
+erDiagram
+    usuaris ||--o{ recursos : "publica (id_propietari)"
+    categories ||--o{ recursos : "classifica (id_categoria)"
+    recursos ||--o{ prestecs : "es presta (id_recurs)"
+    usuaris ||--o{ prestecs : "demana (id_sollicitant)"
+    usuaris {
+        int id_usuari PK
+        varchar email UK
+        varchar password_hash
+        enum rol
+        tinyint actiu
+    }
+    categories {
+        int id_categoria PK
+        varchar nom UK
+    }
+    recursos {
+        int id_recurs PK
+        int id_categoria FK
+        int id_propietari FK
+        enum estat
+    }
+    prestecs {
+        int id_prestec PK
+        int id_recurs FK
+        int id_sollicitant FK
+        date data_inici
+        date data_retorn_prev
+        date data_retorn_real
+        enum estat
+    }
+```
+
+| Taula | Clau primària i úniques | Claus foranes (totes `ON DELETE RESTRICT`) | Per què |
+|---|---|---|---|
+| `usuaris` | `id_usuari`; `email` únic | cap | Identitat, rol i compte actiu o no. L'email únic és l'última barrera contra comptes duplicats |
+| `categories` | `id_categoria`; `nom` únic | cap | Catàleg tancat gestionat per administració; evita categories repetides |
+| `recursos` | `id_recurs` | `id_categoria` a `categories`, `id_propietari` a `usuaris` | Un recurs té exactament una categoria i una persona propietària. `RESTRICT`: no es pot esborrar una categoria amb recursos ni una persona que en tingui |
+| `prestecs` | `id_prestec` | `id_recurs` a `recursos`, `id_sollicitant` a `usuaris` | Relació N:M entre persones i recursos al llarg del temps, amb dates i estat. `RESTRICT` conserva l'historial. `CHECK (data_retorn_prev >= data_inici)` com a última barrera de les dates |
+| `intents_login` | `id_intent` | cap | Errades de login i de contrasenya per limitar la força bruta (només clau hash, no dades personals) |
+
+Restriccions d'integritat: `NOT NULL` als camps obligatoris, `UNIQUE` (email, nom de categoria), `ENUM` (`rol`, `recursos.estat`, `prestecs.estat`), `CHECK` de dates i índexs compostos a `prestecs` per a les consultes de disponibilitat i del límit de 3 préstecs. **Què passa en eliminar:** cap `DELETE` en cascada. Les persones no s'esborren (`actiu = 0`), un recurs sense historial s'esborra físicament i amb historial passa a `baixa`, i una categoria amb recursos no es pot eliminar (409). Detall a [Decisions de disseny](#decisions-de-disseny).
 
 ## Estructura de carpetes
 
@@ -331,6 +380,7 @@ gantt
     Fase 6, desplegament a InfinityFree           :f6, 2026-12-23, 1d
     Fase 7, seguretat, revisió final i README     :f7, 2026-12-23, 1d
     Revisió i redacció del document               :doc, 2026-12-25, 2d
+    Revisió final de lliurament i versió v1.0.1   :rev, 2026-12-26, 1d
     section Fites
     Lliurament                                    :milestone, 2026-12-27, 0d
 ```
@@ -342,4 +392,5 @@ gantt
 | 5 | del 21 al 23/12/2026 |
 | 6 i 7 | 23/12/2026 |
 | Revisió i redacció del document | del 25 al 26/12/2026 |
+| Revisió final de lliurament i versió v1.0.1 | 26/12/2026 |
 | Lliurament | 27/12/2026 |

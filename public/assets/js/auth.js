@@ -28,6 +28,8 @@ export async function iniciarSessio() {
 }
 
 export async function login(email, contrasenya) {
+    // El token pot ser d'una sessio que ja no existeix (caducada o compte desactivat amb peticions en vol): es renova abans.
+    await carregarCsrf();
     const dades = await post('auth/login', { email, contrasenya });
     setCsrfToken(dades.csrf);
     setUsuari(dades.usuari);
