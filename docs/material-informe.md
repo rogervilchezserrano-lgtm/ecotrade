@@ -1,6 +1,6 @@
 # Material per al document de lliurament
 
-Fragments de codi i respostes per a les preguntes de l'enunciat. Les referències de línia corresponen al codi del tag `v1.0.0`. Cada fragment principal té entre 10 i 40 línies; alguns complements són més curts.
+Fragments de codi i respostes per a les preguntes de l'enunciat. Les referències de línia corresponen al codi del tag `v1.0.1`. Cada fragment principal té entre 10 i 40 línies; alguns complements són més curts.
 
 ## Pregunta 1. Taula resum
 
@@ -324,7 +324,7 @@ El router escolta `hashchange`, tria la vista que coincideix amb el fragment de 
     }
 ```
 
-El servidor no envia HTML: només JSON. La vista demana `api/recursos?...` amb `fetch` (via `get()` d'`api.js`), i amb la resposta construeix el DOM al navegador (`pintar`, que crea una targeta per recurs amb `targetaRecurs`). El `fetch` és a `public/assets/js/api.js`, línia 55, amb una ruta relativa (`api/${cami}`) perquè frontend i API comparteixen domini.
+El servidor no envia HTML: només JSON. La vista demana `api/recursos?...` amb `fetch` (via `get()` d'`api.js`), i amb la resposta construeix el DOM al navegador (`pintar`, que crea una targeta per recurs amb `targetaRecurs`). El `fetch` és a `public/assets/js/api.js`, línia 72, amb una ruta relativa (`api/${cami}`) perquè frontend i API comparteixen domini.
 
 ## Pregunta 7. Forma d'accedir a les dades (DAO)
 
