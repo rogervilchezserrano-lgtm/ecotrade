@@ -3,6 +3,7 @@
 import { get, put } from '../api.js';
 import { esAdmin, usuariActual } from '../auth.js';
 import { badgePrestec } from '../components/estat.js';
+import { iconaCategoria, icona, claveCategoria } from '../components/icones.js';
 import { estatBuit as estatBuitIcona } from '../components/estat-buit.js';
 import { confirmar } from '../components/modal-confirmacio.js';
 import { blocError, el, formatData } from '../dom.js';
@@ -21,6 +22,15 @@ const PESTANYES = [
     { id: 'deixats', text: 'Els que he deixat', rol: 'propietari', buit: 'Encara no has deixat cap recurs a ningú.' },
 ];
 const PESTANYA_ADMIN = { id: 'tots', text: 'Tots els préstecs', rol: null, buit: 'Encara no hi ha cap préstec.' };
+
+/** Dies de retard respecte a avui (nomes visual: l'estat 'retardat' el calcula el servidor). */
+function diesRetard(p) {
+    if (p.estat !== 'retardat') { return 0; }
+    const [a, m, d] = String(p.data_retorn_prev).slice(0, 10).split('-').map(Number);
+    const avui = new Date();
+    const ms = new Date(avui.getFullYear(), avui.getMonth(), avui.getDate()) - new Date(a, m - 1, d);
+    return Math.max(0, Math.round(ms / 86400000));
+}
 
 export async function vistaPrestecs(params, contenidor) {
     const pestanyes = esAdmin() ? [...PESTANYES, PESTANYA_ADMIN] : PESTANYES;
@@ -138,28 +148,38 @@ export async function vistaPrestecs(params, contenidor) {
         const etiquetaPersona = tots ? 'Propietari/ària → sol·licitant' : (pestanya.rol === 'sollicitant' ? 'Propietari/ària' : 'Sol·licitant');
         const real = (p) => (p.data_retorn_real ? formatData(p.data_retorn_real) : '-');
 
+        const retards = prestecs.filter((p) => p.estat === 'retardat').length;
+        const avis = retards === 0 ? null : el('div', { class: 'avis-retard', role: 'note' }, icona('alerta'),
+            el('span', { text: retards === 1
+                ? 'Hi ha 1 préstec amb retard. Cal retornar el recurs com abans millor.'
+                : `Hi ha ${retards} préstecs amb retard. Cal retornar els recursos com abans millor.` }));
+        const retard = (p) => { const d = diesRetard(p); return d > 0 ? el('span', { class: 'retard-text', text: d === 1 ? '1 dia de retard' : `${d} dies de retard` }) : null; };
+        const recurs = (p) => el('div', { class: 'celda-recurs' },
+            el('span', { class: `ico-cercle cat-${claveCategoria(p.categoria.nom)}` }, iconaCategoria(p.categoria.nom)),
+            el('div', {}, enllac(p), el('small', { text: p.categoria.nom })));
+        const dates = (p) => el('div', {},
+            el('div', { text: `${formatData(p.data_inici)} → ${formatData(p.data_retorn_prev)}` }),
+            p.data_retorn_real ? el('small', { class: 'text-eco-gris', text: `Retornat el ${real(p)}` }) : null);
+
         const taula = el('div', { class: 'd-none d-lg-block card-eco overflow-hidden' }, el('div', { class: 'table-responsive' },
-            el('table', { class: 'table align-middle mb-0', 'aria-label': `${pestanya.text}: ${prestecs.length} préstecs` },
+            el('table', { class: 'table align-middle mb-0 taula-prestecs', 'aria-label': `${pestanya.text}: ${prestecs.length} préstecs` },
                 el('thead', {}, el('tr', {},
-                    ['Recurs', 'Categoria', etiquetaPersona, 'Inici', 'Retorn previst', 'Retornat el', 'Estat', 'Acció']
+                    ['Recurs', etiquetaPersona, 'Dates (inici → retorn previst)', 'Estat', 'Acció']
                         .map((t) => el('th', { scope: 'col', text: t })))),
                 el('tbody', {}, prestecs.map((p) => el('tr', { class: p.estat === 'retardat' ? 'fila-retardada' : null },
-                    el('th', { scope: 'row', class: 'fw-semibold' }, enllac(p)),
-                    el('td', { text: p.categoria.nom }),
+                    el('th', { scope: 'row', class: 'fw-semibold' }, recurs(p)),
                     el('td', { text: persones(p) }),
-                    el('td', { text: formatData(p.data_inici) }),
-                    el('td', { text: formatData(p.data_retorn_prev) }),
-                    el('td', { text: real(p) }),
-                    el('td', {}, badgePrestec(p.estat)),
+                    el('td', {}, dates(p)),
+                    el('td', {}, badgePrestec(p.estat), retard(p) ? el('div', {}, retard(p)) : null),
                     el('td', {}, celaRetorn(p))))))));
 
         const targetes = el('div', { class: 'd-lg-none d-grid gap-3' }, prestecs.map((p) => {
             const dada = (t, v) => [el('dt', { class: 'col-5 fw-normal text-eco-gris', text: t }), el('dd', { class: 'col-7 mb-1', text: v })];
             return el('article', { class: `card-eco p-3${p.estat === 'retardat' ? ' targeta-prestec-retardat' : ''}` },
                 el('div', { class: 'd-flex justify-content-between align-items-start gap-2 mb-2' },
-                    el('h2', { class: 'h6 mb-0' }, enllac(p)), badgePrestec(p.estat)),
+                    el('h2', { class: 'h6 mb-0' }, recurs(p)), badgePrestec(p.estat)),
+                retard(p) ? el('p', { class: 'mb-2' }, retard(p)) : null,
                 el('dl', { class: 'row mb-2' },
-                    dada('Categoria', p.categoria.nom),
                     dada(etiquetaPersona, persones(p)),
                     dada('Inici', formatData(p.data_inici)),
                     dada('Retorn previst', formatData(p.data_retorn_prev)),
@@ -167,7 +187,7 @@ export async function vistaPrestecs(params, contenidor) {
                 potRetornar(p) ? celaRetorn(p) : null);
         }));
 
-        return el('div', {}, taula, targetes);
+        return el('div', {}, avis, taula, targetes);
     }
 
     // ?pestanya=tots obre directament "Tots els préstecs" (acces rapid des del panell admin)

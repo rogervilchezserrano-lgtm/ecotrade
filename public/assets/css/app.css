@@ -279,3 +279,29 @@ main p a:not(.btn), main li a:not(.btn), .footer-eco a { text-decoration: underl
 .btn:active { transform: translateY(1px); }
 .alertes-contenidor .alert { animation: entra-alerta .2s ease-out; }
 @keyframes entra-alerta { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }
+
+/* Detall en dues columnes */
+.detall { display: grid; gap: 1.25rem; }
+@media (min-width: 992px) { .detall { grid-template-columns: 1.5fr 1fr; align-items: start; } }
+.detall-img { position: relative; display: grid; place-items: center; min-height: 11rem; background: var(--c-bg); color: var(--c-ink); overflow: hidden; }
+.detall-img .ico-gran { width: 5rem; height: 5rem; }
+.detall-img::after { content: ""; position: absolute; inset: auto -3rem -4rem auto; width: 12rem; height: 12rem; border-radius: 50%; background: rgba(255, 255, 255, .35); }
+.detall-principal { overflow: hidden; }
+.detall-panell { padding: 1.4rem; }
+@media (min-width: 992px) { .detall-panell { position: sticky; top: 1rem; } }
+.detall-propietari { display: flex; align-items: center; gap: .75rem; padding-block: 1rem; margin-block: 1rem; border-block: 1px solid #d5e3da; }
+.detall-propietari small { display: block; color: var(--eco-gris); }
+.detall-panell .alert { font-size: .95rem; }
+
+/* Prestecs: columnes fusionades i avis de retard */
+.avis-retard { display: flex; gap: .7rem; align-items: flex-start; padding: .85rem 1rem; border-radius: .875rem; background: #fdecec; color: #7f1d1d; border: 1px solid #f3b8b8; margin-bottom: 1rem; }
+.avis-retard .ico { width: 1.3rem; height: 1.3rem; margin-top: .1rem; }
+.taula-prestecs th { font-size: .85rem; color: var(--eco-gris); background: #f1f6f2; padding: .8rem 1rem; }
+.taula-prestecs td, .taula-prestecs tbody th { padding: .9rem 1rem; }
+.celda-recurs { display: flex; align-items: center; gap: .75rem; }
+.celda-recurs .ico-cercle { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .7rem; background: var(--c-bg); color: var(--c-ink); flex: none; }
+.celda-recurs a { font-weight: 700; color: var(--eco-text); }
+.celda-recurs small { display: block; color: var(--eco-gris); font-weight: 400; }
+.retard-text { color: #9b1c1c; font-weight: 700; font-size: .9rem; }
+.tabla-amplia { min-width: 0; }
+.taula-prestecs { --bs-table-bg: transparent; }
