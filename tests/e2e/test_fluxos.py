@@ -215,6 +215,17 @@ def test_no_es_pot_eliminar_un_recurs_amb_prestec_actiu(page, base_url, entrar):
     expect(alerta(page, "danger", "préstec actiu").first).to_be_visible()
 
 
+# ---------------------------------------------------------------- Els meus recursos sense text espuri
+
+def test_els_meus_recursos_no_mostra_el_text_null(page, base_url, entrar):
+    entrar(MARC)
+    page.goto(f"{base_url}/#/meus-recursos")
+    expect(page.get_by_role("heading", name="Els meus recursos")).to_be_visible()
+    page.locator(".targeta-recurs").first.wait_for()
+    contingut = page.locator("#app").inner_text()
+    assert not re.search(r"\bnull\b", contingut), f"Apareix el text 'null' a Els meus recursos: {contingut[:200]!r}"
+
+
 # ---------------------------------------------------------------- responsive 375 px
 
 def test_vista_mobil_sense_scroll_horitzontal(browser, base_url):

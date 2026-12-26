@@ -23,7 +23,7 @@ export async function vistaMeusRecursos(params, contenidor) {
         const nota = baixes > 0
             ? el('p', { class: 'text-eco-gris small', text: `Els recursos "De baixa" ja no apareixen al catàleg; es conserven pel seu historial de préstecs.` })
             : null;
-        zona.replaceChildren(nota, el('div', { class: 'row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-3' },
+        zona.replaceChildren(...(nota ? [nota] : []), el('div', { class: 'row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-3' },
             recursos.map((r) => targetaRecurs(r, { accions: true }))));
     } catch (e) {
         zona.replaceChildren(blocError(e));
